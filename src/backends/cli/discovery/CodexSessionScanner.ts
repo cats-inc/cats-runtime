@@ -16,6 +16,7 @@ import type { DiscoveredSession } from './types.js';
  */
 export class CodexSessionScanner {
   private sessionsDir: string;
+  private cache = new Map<string, { stamp: string; session: DiscoveredSession }>();
 
   constructor(sessionsDir: string) {
     this.sessionsDir = sessionsDir;
@@ -23,6 +24,7 @@ export class CodexSessionScanner {
 
   async scan(): Promise<DiscoveredSession[]> {
     const discovered: DiscoveredSession[] = [];
+    const next = new Map<string, { stamp: string; session: DiscoveredSession }>();
 
     // Walk YYYY/MM/DD directory structure
     const yearDirs = await safeReaddir(this.sessionsDir);
@@ -46,18 +48,19 @@ export class CodexSessionScanner {
 
             const filePath = join(dayPath, file);
 
-            // Skip empty files
-            try {
-              const fileStat = await stat(filePath);
-              if (fileStat.size === 0) continue;
-            } catch {
+            const stamp = await fileStamp(filePath);
+            if (!stamp) continue;
+            const cached = this.cache.get(filePath);
+            if (cached?.stamp === stamp) {
+              next.set(filePath, cached);
+              discovered.push({ ...cached.session });
               continue;
             }
 
             const meta = await this.parseSessionFile(filePath);
             if (!meta.sessionId) continue;
 
-            discovered.push({
+            const session = {
               providerSessionId: meta.sessionId,
               projectPath: dayPath,
               sourcePath: filePath,
@@ -65,12 +68,18 @@ export class CodexSessionScanner {
               summary: meta.summary,
               messageCount: meta.messageCount,
               lastActivity: meta.lastTimestamp,
-            });
+            };
+            discovered.push(session);
+            // Never reuse a result parsed across an append, rotation or truncation.
+            if (await fileStamp(filePath) === stamp) {
+              next.set(filePath, { stamp, session: { ...session } });
+            }
           }
         }
       }
     }
 
+    this.cache = next;
     return discovered;
   }
 
@@ -145,6 +154,16 @@ export class CodexSessionScanner {
     }
 
     return { sessionId, cwd, summary, messageCount, lastTimestamp };
+  }
+}
+
+async function fileStamp(file: string): Promise<string | undefined> {
+  try {
+    const info = await stat(file, { bigint: true });
+    if (!info.isFile() || info.size === 0n) return;
+    return [info.dev, info.ino, info.size, info.mtimeNs, info.ctimeNs].join(':');
+  } catch {
+    return undefined;
   }
 }
 

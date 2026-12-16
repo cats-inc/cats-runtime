@@ -412,6 +412,13 @@ describe('CursorNativeSessionService', () => {
           model: null,
         },
       ]);
+      writeFileSync(join(projectDir, 'agent-transcripts', 'other.jsonl'),
+        '{"message":{"role":"user","content":"another session"}}\n');
+      expect(await service.listAllSessions()).toHaveLength(2);
+      expect(await service.listAllSessions({ sessionIds: ['cursor-nested'] })).toEqual([
+        expect.objectContaining({ providerSessionId: 'cursor-nested' }),
+      ]);
+      expect(await service.listAllSessions({ sessionIds: ['missing'] })).toEqual([]);
     } finally {
       rmSync(runtimeRoot, { recursive: true, force: true });
     }

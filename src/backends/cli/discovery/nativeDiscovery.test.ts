@@ -3,6 +3,21 @@ import { SessionRegistry } from '../pool/SessionRegistry.js';
 import { syncNativeSessions } from './nativeDiscovery.js';
 
 describe('syncNativeSessions', () => {
+  it('prunes only on complete Cursor listings, even after an empty partial update', () => {
+    const registry = new SessionRegistry();
+    const a = { providerSessionId: 'a', cwd: '/a' };
+    const b = { providerSessionId: 'b', cwd: '/b' };
+    syncNativeSessions(registry, 'cursor', [a, b], 'native');
+    syncNativeSessions(registry, 'cursor', [{ ...a, summary: 'updated' }], 'native', { partial: true });
+    syncNativeSessions(registry, 'cursor', [], 'native', { partial: true });
+    expect(registry.list({ provider: 'cursor' })).toEqual(expect.arrayContaining([
+      expect.objectContaining({ providerSessionId: 'a', summary: 'updated' }),
+      expect.objectContaining({ providerSessionId: 'b' }),
+    ]));
+    syncNativeSessions(registry, 'cursor', [a], 'native');
+    expect(registry.list({ provider: 'cursor' })).toHaveLength(1);
+  });
+
   it('imports newly discovered native sessions into the registry', () => {
     const registry = new SessionRegistry();
 

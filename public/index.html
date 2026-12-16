@@ -2863,7 +2863,9 @@ async function manualScanSessions() {
 // --- Sessions ---
 async function refreshSessions() {
   try {
-    const res = await fetch(`${API_BASE}/sessions`, { headers: headers() });
+    const res = await fetch(`${API_BASE}/sessions`, {
+      headers: headers(document.hidden ? {} : { 'X-Cats-Dashboard': 'sessions-visible' }),
+    });
     if (!res.ok) {
       const el = document.getElementById('sessionList');
       if (res.status === 401 || res.status === 403) {
@@ -3945,12 +3947,14 @@ refreshProviderCatalog();
 refreshDiscoveryStatus();
 refreshSessions();
 
-// Auto-refresh every 5s
-setInterval(() => {
+function refreshVisibleDashboard() {
+  if (document.hidden) return;
   refreshDiscoveryStatus();
   refreshSessions();
   if (currentSessionId && !isStreaming) refreshSession();
-}, 5000);
+}
+document.addEventListener('visibilitychange', refreshVisibleDashboard);
+setInterval(refreshVisibleDashboard, 5000);
 </script>
 </body>
 </html>

@@ -14,6 +14,7 @@ export function syncNativeSessions(
   providerName: 'cursor' | 'goose' | 'kiro' | 'kilo' | 'opencode' | 'kimi',
   sessions: NativeSessionSummary[],
   providerInstanceId?: string,
+  options: { partial?: boolean } = {},
 ): { newCount: number; syncedCount: number } {
   const known = new Set(
     registry.list({ provider: providerName })
@@ -45,12 +46,14 @@ export function syncNativeSessions(
     }
   }
 
-  registry.pruneMissingDiscovered(
-    providerName,
-    sessions.map((session) => session.providerSessionId),
-    'cli',
-    providerInstanceId,
-  );
+  if (!options.partial) {
+    registry.pruneMissingDiscovered(
+      providerName,
+      sessions.map((session) => session.providerSessionId),
+      'cli',
+      providerInstanceId,
+    );
+  }
 
   return { newCount, syncedCount };
 }
