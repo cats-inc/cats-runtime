@@ -1,15 +1,80 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultProviderInstallCheckRunner } from './ProviderInstallCheckRunner.js';
 
-describe('Windows npm installation inspection', () => {
+describe('native npm installation inspection', () => {
   const tempDirs: string[] = [];
   afterEach(() => {
     vi.unstubAllEnvs();
     for (const directory of tempDirs.splice(0)) {
       rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  function installNpmFixture() {
+    const root = mkdtempSync(join(tmpdir(), 'cats-npm-list-'));
+    tempDirs.push(root);
+    const log = join(root, 'calls.jsonl');
+    const script = `#!/usr/bin/env node
+      const args = process.argv.slice(2);
+      require('node:fs').appendFileSync(${JSON.stringify(log)}, JSON.stringify(args) + '\\n');
+      process.stdout.write(JSON.stringify({ dependencies: {
+        cline: { version: '3.1.0' }, '@fixture/other': { version: '2.0.0' },
+        absent: { missing: true, version: '1.0.0' }, linked: {}
+      }}));
+      if (args.includes('failure')) process.exitCode = 1;
+      if (args.includes('stalled')) setTimeout(() => {}, 10000);
+    `;
+    if (process.platform === 'win32') {
+      const bin = join(root, 'node_modules', 'npm', 'bin');
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(root, 'npm.cmd'), String.raw`"%_prog%" "%dp0%\node_modules\npm\bin\npm-cli.js" %*`);
+      writeFileSync(join(bin, 'npm-cli.js'), script);
+    } else {
+      writeFileSync(join(root, 'npm'), script, { mode: 0o700 });
+    }
+    vi.stubEnv('PATH', [root, dirname(process.execPath)].join(delimiter));
+    vi.stubEnv('HOME', root);
+    vi.stubEnv('USERPROFILE', root);
+    vi.stubEnv('CATS_RUNTIME_DIR', join(root, 'runtime'));
+    const check = (name: string, timeout = 5_000) =>
+      defaultProviderInstallCheckRunner.checkNpmPackage(name, { mode: 'native' }, timeout);
+    return { check, log };
+  }
+
+  it('shares a native npm process only within a concurrent group and reads each package separately', async () => {
+    const { check, log } = installNpmFixture();
+    const results = await Promise.all([
+      check('cline'), check('absent'), check('@fixture/other'), check('unknown'),
+      check('linked'), check('cline'), check('cline', 6_000),
+    ]);
+    expect(results.map(r => r.exists)).toEqual([true, false, true, false, true, true, true]);
+    expect(results.map(r => r.version)).toEqual(['3.1.0', undefined, '2.0.0', undefined, undefined, '3.1.0', '3.1.0']);
+    await check('@fixture/other');
+    const calls = readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+    expect(calls).toHaveLength(3);
+    expect(calls).toContainEqual(['list', '-g', 'cline', 'absent', '@fixture/other', 'unknown', 'linked', '--depth=0', '--json']);
+    expect(calls).toContainEqual(['list', '-g', 'cline', '--depth=0', '--json']);
+    expect(calls[2]).toEqual(['list', '-g', '@fixture/other', '--depth=0', '--json']);
+  });
+
+  it('ignores the shared exit code when deciding which packages exist', async () => {
+    const { check } = installNpmFixture();
+    expect((await check('unknown')).exists).toBe(false);
+    const missing = await Promise.all([check('absent'), check('absent')]);
+    expect(missing.map(item => item.exists)).toEqual([false, false]);
+    const partial = await Promise.all([check('linked'), check('failure'), check('cline')]);
+    expect(partial.map(item => item.exists)).toEqual([true, false, true]);
+    expect(partial[2].version).toBe('3.1.0');
+  });
+
+  it('discards npm output if the process times out after writing metadata', async () => {
+    const { check } = installNpmFixture();
+    const results = await Promise.all([check('cline', 1_000), check('stalled', 1_000)]);
+    for (const item of results) {
+      expect(item).toMatchObject({ exists: false, timedOut: true, version: undefined });
     }
   });
 

@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -18,7 +18,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-function fixture(agent = false) {
+function fixture(agent = false, interval: string | null = '40') {
   const root = mkdtempSync(join(tmpdir(), 'cats-provider-discovery-'));
   const paths = createRuntimeTestPaths(root);
   ensureRuntimeTestDirs(paths);
@@ -49,7 +49,7 @@ ${agent ? `  agent:
             args: ['acp']
             cwd: ${JSON.stringify(root)}
 ` : ''}`);
-  const env = createRuntimeTestEnv(root, { CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS: '40' });
+  const env = createRuntimeTestEnv(root, { CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS: interval ?? undefined });
   const config = loadConfig(env);
   const methods: string[] = [];
   let providerIds = ['devin-existing'];
@@ -82,6 +82,201 @@ ${agent ? `  agent:
 }
 
 describe('automatic provider session discovery', () => {
+  it('waits for an in-flight listing rather than rejecting or duplicating a confirmation', async () => {
+    const { runtime, discovery, root } = fixture(true, null);
+    const catalog = { supported: true, summary: '',
+      sessions: [{ providerSessionId: 'external', cwd: root, lastActivity: '2020-01-01T00:00:00Z' }] };
+    const list = vi.spyOn(runtime.context.agentBackend!, 'listSessions').mockResolvedValue(catalog);
+    vi.useFakeTimers();
+    try {
+      discovery.start();
+      await vi.advanceTimersByTimeAsync(30_000);
+      const [session] = runtime.context.registry.list({ provider: 'devin' });
+      let finish!: () => void;
+      list.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve(catalog); }));
+      await vi.advanceTimersByTimeAsync(5_000);
+      const confirmation = runtime.context.confirmDiscovery!(session);
+      await vi.advanceTimersByTimeAsync(5_000);
+      finish();
+      expect(await confirmation).toBe(true);
+      expect(list).toHaveBeenCalledTimes(4);
+    } finally {
+      discovery.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it('rechecks a stale target before resuming or deleting a recently reactivated session', async () => {
+    const { runtime, discovery, root } = fixture(true, null);
+    let lastActivity = '2020-01-01T00:00:00Z';
+    const list = vi.spyOn(runtime.context.agentBackend!, 'listSessions').mockImplementation(async () => ({
+      supported: true, summary: '', sessions: [{ providerSessionId: 'remote', cwd: root, lastActivity }],
+    }));
+    vi.useFakeTimers();
+    try {
+      discovery.start();
+      await vi.advanceTimersByTimeAsync(30_000);
+      const [session] = runtime.context.registry.list({ provider: 'devin' });
+      expect(list).toHaveBeenCalledTimes(3);
+      lastActivity = new Date().toISOString();
+      const url = `/sessions/${session.id}`;
+      const resume = await runtime.app.request(url + '/resume', { method: 'POST' });
+      expect(resume.status).toBe(409);
+      expect(list).toHaveBeenCalledTimes(4);
+      const deletion = await runtime.app.request(url, { method: 'DELETE' });
+      expect(deletion.status).toBe(409);
+      expect(list).toHaveBeenCalledTimes(5);
+      expect(runtime.context.registry.get(session.id)).toBeDefined();
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(list).toHaveBeenCalledTimes(6);
+      await vi.advanceTimersByTimeAsync(45_000);
+      const wakeup = runtime.context.wakeup!;
+      const { request } = wakeup.create({
+        reason: 'Scheduled follow-up',
+        target: { kind: 'session', sessionId: session.id },
+        scheduleAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      lastActivity = new Date().toISOString();
+      expect(await wakeup.trigger(request.id)).toMatchObject({
+        status: 'failed', lastExecution: { error: expect.stringContaining('may be active') },
+      });
+      list.mockResolvedValueOnce({ supported: true, sessions: [], summary: 'offline' });
+      const offline = await runtime.app.request(url, { method: 'DELETE' });
+      expect(offline.status).toBe(409);
+      expect(runtime.context.registry.get(session.id)).toBeDefined();
+      list.mockRejectedValueOnce(new Error('target unreachable'));
+      const failed = await runtime.app.request(url, { method: 'DELETE' });
+      expect(failed.status).toBe(409);
+      expect(await failed.json()).toMatchObject({ error: expect.stringContaining('could not be confirmed') });
+      expect(runtime.context.registry.get(session.id)).toBeDefined();
+    } finally {
+      discovery.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps idle discovery bounded over an hour and starts immediately after restart', async () => {
+    const { discovery, runtime } = fixture(true, null);
+    const list = vi.spyOn(runtime.context.agentBackend!, 'listSessions')
+      .mockResolvedValue({ supported: true, summary: '', sessions: [] });
+    vi.useFakeTimers();
+    try {
+      discovery.start();
+      await vi.advanceTimersByTimeAsync(3_600_000);
+      expect(list).toHaveBeenCalledTimes(17);
+      discovery.stop();
+      discovery.start();
+      expect(list).toHaveBeenCalledTimes(18);
+    } finally {
+      discovery.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it('wakes idle native Cursor on a new store and stops its watcher with the controller', async () => {
+    const { config, runtime, root } = fixture(false, null);
+    const chats = join(root, '.cursor', 'chats');
+    config.providerInstances!.cursor = {
+      native: { id: 'native', providerName: 'cursor', commandConfig: config.providerCommands.cursor,
+        cursorChatsDir: chats },
+    };
+    runtime.context.resolveCursorNative = undefined;
+    const listing = vi.spyOn(runtime.context.cursorNative, 'listAllSessions').mockResolvedValue([]);
+    const controller = createDiscoveryController(runtime.context);
+    vi.useFakeTimers();
+    try {
+      controller.start();
+      await vi.advanceTimersByTimeAsync(3_600_000);
+      expect(listing).toHaveBeenCalledTimes(63);
+      mkdirSync(chats, { recursive: true });
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(listing).toHaveBeenCalledTimes(64);
+      controller.stop();
+      mkdirSync(join(root, '.cursor', 'projects'), { recursive: true });
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(listing).toHaveBeenCalledTimes(64);
+    } finally {
+      controller.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not prune imported native sessions when preflight finds a stopped server', async () => {
+    const { config, runtime, root } = fixture(false, null);
+    const instance = { id: 'native', providerName: 'opencode' as const,
+      commandConfig: config.providerCommands.opencode };
+    config.providerInstances!.opencode = { native: instance };
+    const sessions = ['first', 'second'].map(providerSessionId => ({
+      providerSessionId, cwd: root, messageCount: 0,
+    }));
+    const listing = vi.spyOn(runtime.context.opencodeNative, 'listAllSessions').mockResolvedValue(sessions);
+    runtime.context.resolveOpencodeNative = undefined;
+    const controller = createDiscoveryController(runtime.context);
+    vi.useFakeTimers();
+    try {
+      controller.start();
+      await vi.advanceTimersByTimeAsync(30_000);
+      const known = runtime.context.registry.list({ provider: 'opencode' });
+      expect(known).toHaveLength(2);
+      listing.mockResolvedValueOnce([]);
+      const result = await runtime.app.request('/sessions/' + known[0].id, { method: 'DELETE' });
+      expect(result.status).toBe(409);
+      expect(listing).toHaveBeenLastCalledWith({ startIfNeeded: false });
+      expect(runtime.context.registry.list({ provider: 'opencode' })).toHaveLength(2);
+    } finally {
+      controller.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it('backs off idle agents and wakes for visible dashboard refreshes, not ordinary reads', async () => {
+    const { runtime, discovery } = fixture(true, null);
+    const list = vi.spyOn(runtime.context.agentBackend!, 'listSessions')
+      .mockResolvedValue({ supported: true, summary: '', sessions: [] });
+    vi.useFakeTimers();
+    try {
+      discovery.start();
+      expect(list).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(35_000);
+      expect(list).toHaveBeenCalledTimes(4);
+      await runtime.app.request('/sessions');
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(list).toHaveBeenCalledTimes(4);
+      await runtime.app.request('/sessions', { headers: { 'X-Cats-Dashboard': 'sessions-visible' } });
+      expect(list).toHaveBeenCalledTimes(4);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(list).toHaveBeenCalledTimes(6);
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(list).toHaveBeenCalledTimes(8);
+      const manual = await runtime.app.request('/sessions/discover', { method: 'POST' });
+      expect(manual.status).toBe(200);
+      expect(list).toHaveBeenCalledTimes(9);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(list).toHaveBeenCalledTimes(10);
+      discovery.stop();
+      await vi.advanceTimersByTimeAsync(300_000);
+      expect(list).toHaveBeenCalledTimes(10);
+    } finally {
+      discovery.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it('respects an explicit 5000 ms interval even while idle', async () => {
+    const { runtime, discovery } = fixture(true, '5000');
+    const list = vi.spyOn(runtime.context.agentBackend!, 'listSessions')
+      .mockResolvedValue({ supported: true, summary: '', sessions: [] });
+    vi.useFakeTimers();
+    try {
+      discovery.start();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(list).toHaveBeenCalledTimes(7);
+    } finally {
+      discovery.stop();
+      vi.useRealTimers();
+    }
+  });
+
   it('loads Cline, Grok and Muse at startup with readable history and durable deletion', async () => {
     const { root, runtime, discovery, sessionDirs } = fixture();
     for (const provider of ['cline', 'grok', 'muse'] as const) {

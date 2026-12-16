@@ -269,6 +269,10 @@ export class RuntimeSessionManager {
     return this.pool.standingGrantHolders?.() ?? [];
   }
 
+  waitForStandingGrant(signal: AbortSignal): Promise<void> {
+    return this.pool.waitForStandingGrant(signal);
+  }
+
   respondToInteraction(sessionId: string, interactionId: string, response: unknown) {
     const store = this.pool.get(sessionId)?.interactions;
     if (!store) throw new InteractionError('interaction_conflict', 'The interaction worker is no longer attached.');

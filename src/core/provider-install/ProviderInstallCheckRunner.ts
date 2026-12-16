@@ -263,13 +263,31 @@ async function runShellCommand(
   return runCommand(invocation.command, invocation.args, timeoutMs);
 }
 
-// `npm list -g <pkg> --depth=0 --json` prints the installed version without
-// executing the CLI it installed. npm exits non-zero and marks the entry
-// `missing` when the package is absent, so an absent version is not an error.
-function parseNpmGlobalPackageVersion(
+// Native checks started together see the same global installation. Group only
+// requests with identical deadlines, and never reuse a result across scans.
+const nativeNpmChecks = new Map<number, { names: Set<string>; result: Promise<RuntimeCheckCommandResult> }>();
+
+function queueNativeNpmCheck(packageName: string, timeoutMs: number) {
+  let batch = nativeNpmChecks.get(timeoutMs);
+  if (!batch) {
+    const names = new Set<string>();
+    const result = Promise.resolve().then(() => {
+      nativeNpmChecks.delete(timeoutMs);
+      return runCommand('npm', ['list', '-g', ...names, '--depth=0', '--json'], timeoutMs);
+    });
+    batch = { names, result };
+    nativeNpmChecks.set(timeoutMs, batch);
+  }
+  batch.names.add(packageName);
+  return batch.result;
+}
+
+// npm may omit a missing package or mark it as missing, and still exit 0
+// when another package in the same query is installed.
+function parseNpmGlobalPackage(
   stdout: string,
   packageName: string,
-): string | undefined {
+): { version?: string } | undefined {
   const payload = stdout.trim();
   if (!payload) {
     return undefined;
@@ -284,11 +302,11 @@ function parseNpmGlobalPackageVersion(
     return undefined;
   }
 
-  const entry = parsed.dependencies?.[packageName];
-  if (!entry || entry.missing === true || typeof entry.version !== 'string') {
+  const entry = parsed?.dependencies?.[packageName];
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry) || entry.missing === true) {
     return undefined;
   }
-  return entry.version.trim() || undefined;
+  return { version: typeof entry.version === 'string' ? entry.version.trim() || undefined : undefined };
 }
 
 export const defaultProviderInstallCheckRunner: ProviderInstallCheckRunner = {
@@ -406,17 +424,18 @@ export const defaultProviderInstallCheckRunner: ProviderInstallCheckRunner = {
     }
 
     const result = runtime.mode === 'native'
-      ? await runCommand('npm', ['list', '-g', packageName, '--depth=0', '--json'], timeoutMs)
+      ? await queueNativeNpmCheck(packageName, timeoutMs)
       : await runShellCommand(
         runtime,
         `npm list -g ${quoteForBash(packageName)} --depth=0 --json`,
         timeoutMs,
       );
 
-    const version = parseNpmGlobalPackageVersion(result.stdout, packageName);
+    const entry = result.timedOut || result.error || result.exitCode === null
+      ? undefined : parseNpmGlobalPackage(result.stdout, packageName);
     return {
-      exists: result.exitCode === 0 || Boolean(version),
-      version,
+      exists: runtime.mode === 'native' ? Boolean(entry) : result.exitCode === 0 || Boolean(entry?.version),
+      version: entry?.version,
       timedOut: result.timedOut,
       error: result.error,
     };

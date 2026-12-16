@@ -40,6 +40,11 @@ the requirement even when a session is unregistered and rediscovered.
   `values`, or selected `grants` and `scope`, depending on the prompt kind.
 - `DELETE /sessions/:id/interactions/grants[?category=computer_use|command|file]`:
   ends standing grants and returns the snapshot.
+- `GET /interactions/grants?wait=grant` optionally holds an empty snapshot for
+  up to 25 seconds. Adding a grant wakes all waiting readers. A nonempty
+  snapshot returns immediately. Clients must accept an early empty response
+  when the limit of 16 simultaneous waiters is reached. Disconnecting releases
+  a wait. Both forms use the same authentication and response format.
 - `GET /interactions/grants`: `{ version: 1, sessions: [{ sessionId, standingGrants }] }` for every
   session that holds a grant now. A host uses it to show and stop grants after its own restart.
 
@@ -2534,7 +2539,12 @@ same-target child branch from the current session. `available: false` means the
 runtime already knows native fork cannot be honored from this parent, and
 `reason` explains why when relevant.
 
-`GET /sessions` now returns a compact session read model that includes:
+`GET /sessions` reads the registry. The visible Dashboard supplies
+`X-Cats-Dashboard: sessions-visible` to keep automatic discovery at the base
+interval for 12 seconds. The response uses the current snapshot without
+waiting for the next scan. Ordinary polling does not signal Dashboard activity.
+
+The compact session read model includes:
 
 - persisted branch observability (`lineage` / `transplant`)
 - additive runtime `inspection` state for current/last run, wake reason,
@@ -4681,6 +4691,9 @@ Targets that have not been probed yet, plus non-CLI backends, return
 All CLI light checks use command resolution and installation metadata. Setup,
 execution preparation, and health/availability checks never execute provider
 commands, including after metadata failures and even when live mode is requested.
+Concurrent native npm checks with the same timeout can share one global
+package listing. Each target uses its own entry, and later scans do not reuse
+that listing.
 Only `purpose=diagnostics` with `probeMode=live` runs compatibility commands.
 A resolved command uses the best-known adapter with `degraded`, unverified
 compatibility and no claimed help signature or live validation. It remains usable;
@@ -5158,10 +5171,16 @@ instance's runtime and report V3 sessions only, with each session's title as
 
 ### Agent Session Discovery
 
-Configured agent instances are also listed automatically on runtime startup and
-at `CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS` (default `5000`; `0` disables
-background agent discovery). `GET /sessions` remains a registry read; callers do
-not need to trigger discovery to see these sessions once the scan completes.
+Configured agent instances are listed automatically on startup. By default
+the five-second base interval grows to five minutes while idle. Native CLI
+polling backs off to one minute. The interval reported by discovery status
+is the base interval. An explicit positive `CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS`
+sets a fixed interval. Zero disables both types of background scan.
+
+When adaptive polling is enabled, reset, resume, delete and scheduled wakeup
+of a closed external session first check its target if the last complete
+listing is older than the base interval. This check never prunes the registry.
+For HTTP controls, active or unconfirmed sessions return HTTP 409.
 `POST /sessions/discover` performs an explicit scan of every configured agent
 instance, including instances that are not the provider's default target.
 

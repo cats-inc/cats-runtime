@@ -103,6 +103,9 @@ export interface AppContext {
   auggieSessions: AuggieSessionService;
   opencodeNative: OpencodeNativeSessionService;
   wslDiscoveryStatus?: WslDiscoveryStatusStore;
+  /** Time of the last visible Dashboard session-list refresh. */
+  dashboardSessionsViewedAt?: number;
+  confirmDiscovery?: (session: import('../core/types.js').SessionInfo) => Promise<boolean>;
   providerModelCatalog: ProviderModelCatalogService;
   compatibility?: ProviderCompatibilityService;
   agentTargetEvidence?: AgentTargetEvidenceService;

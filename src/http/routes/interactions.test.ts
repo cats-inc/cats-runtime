@@ -96,6 +96,35 @@ describe('standing grant revoke route (ADR-055)', () => {
 });
 
 describe('standing grant listing route (ADR-055)', () => {
+  it('waits only on a requested empty snapshot and reads holders again on wake', async () => {
+    const holder = { sessionId: 'new', standingGrants: [{ category: 'file' }] };
+    let held = false;
+    let waits = 0;
+    const ctx = { runtime: {
+      standingGrantHolders: () => held ? [holder] : [],
+      waitForStandingGrant: async (signal: AbortSignal) => {
+        expect(signal.aborted).toBe(false);
+        waits++;
+        held = true;
+      },
+    } } as unknown as AppContext;
+    const app = new Hono<{ Variables: { ctx: AppContext } }>();
+    app.use('*', bearerAuth({ apiKey: 'fixture-token' } as AppContext['config']));
+    app.use('*', async (c, next) => { c.set('ctx', ctx); await next(); });
+    app.route('/', interactionRoutes);
+    const path = '/interactions/grants?wait=grant';
+    const headers = { Authorization: 'Bearer fixture-token' };
+    expect((await app.request(path)).status).toBe(401);
+    expect((await (await app.request('/interactions/grants', { headers })).json()).sessions).toEqual([]);
+    expect(waits).toBe(0);
+    for (let i = 0; i < 2; i++) {
+      const response = await app.request(path, { headers });
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(await response.json()).toEqual({ version: 1, sessions: [holder] });
+    }
+    expect(waits).toBe(1);
+  });
+
   it('lists every session holding grants, behind authentication, never cached', async () => {
     const sessions = [{ sessionId: 'a', standingGrants: [{ category: 'computer_use', until: 'session', grantedAt: '2026-11-16T00:00:00.000Z' }] }];
     const ctx = { registry: { get: () => undefined }, runtime: { standingGrantHolders: () => sessions } } as unknown as AppContext;

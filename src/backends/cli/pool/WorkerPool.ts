@@ -81,6 +81,7 @@ export class WorkerPool {
   private readonly stopping = new Map<WorkerProcess, Promise<boolean>>();
   /** ADR-055: owner grants per Runtime session, memory-only, kept across that session's workers. */
   private readonly standingGrants = new Map<string, StandingGrants>();
+  private readonly grantWaiters = new Set<() => void>();
   private externalExecutions = new Map<string, { provider: string; cancel: () => void }>();
   private externalSourceSessions = new Map<string, string>();
   private workerSingletonResources = new Map<string, string>();
@@ -507,8 +508,30 @@ export class WorkerPool {
 
   standingGrantsFor(sessionId: string): StandingGrants {
     let grants = this.standingGrants.get(sessionId);
-    if (!grants) { grants = new StandingGrants(); this.standingGrants.set(sessionId, grants); }
+    if (!grants) {
+      grants = new StandingGrants(Date.now, () => {
+        for (const wake of this.grantWaiters) wake();
+      });
+      this.standingGrants.set(sessionId, grants);
+    }
     return grants;
+  }
+
+  /** Only empty snapshots wait. Limit open requests and release disconnected hosts. */
+  waitForStandingGrant(signal: AbortSignal): Promise<void> {
+    if (signal.aborted || this.grantWaiters.size >= 16) return Promise.resolve();
+    return new Promise(resolve => {
+      const finish = () => {
+        clearTimeout(timer);
+        this.grantWaiters.delete(finish);
+        signal.removeEventListener('abort', finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, 25_000);
+      timer.unref();
+      this.grantWaiters.add(finish);
+      signal.addEventListener('abort', finish, { once: true });
+    });
   }
 
   /** The grants a session holds, without creating an empty record. */

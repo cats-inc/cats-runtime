@@ -138,8 +138,10 @@ import the sessions Devin already owns — `sessionId`, `cwd`, `title`, and
 deleting one of those runtime sessions also deletes it inside Devin, rather than
 only dropping the local record.
 
-Agent sessions are also discovered automatically when the runtime starts and
-then at `CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS` (5 seconds by default).
+Agent sessions are discovered on startup. By default the Runtime checks every
+five seconds while the Dashboard is visible. Idle scans gradually slow to once
+every five minutes per agent and once per minute for native CLI stores.
+The Dashboard's Scan action still requests an immediate listing.
 Every configured agent instance participates, including non-default targets.
 The Dashboard's regular list refresh picks up imported sessions without a
 manual scan. Discovery only initializes the protocol and lists existing
@@ -691,7 +693,12 @@ Keep `.env` for runtime-wide values and secrets:
 - `CATS_RUNTIME_DIR=~/.cats/runtime`
 - `CATS_RUNTIME_MAX_SESSIONS=50` (live CLI workers, idle ones included, plus bounded
   native operations such as Studio images; idle workers are not reclaimed yet)
-- `CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS=5000`
+- `CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS` defaults to adaptive discovery.
+  An explicit positive value selects fixed polling, including `5000` in older
+  copies of the example. Remove that setting and the legacy
+  `NATIVE_DISCOVERY_INTERVAL_MS` override to enable idle backoff on restart.
+  Use `0` to disable automatic native and agent scans. Independent file watchers
+  such as Codex still run.
 - `CATS_RUNTIME_WSL_DISCOVERY_POLICY=if_running`
 - `CATS_RUNTIME_EXTERNAL_SESSION_LIVE_WINDOW_MS=15000`
 - `CATS_RUNTIME_SPAWN_RETRIES=1`

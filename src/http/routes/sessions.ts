@@ -206,6 +206,17 @@ const guardSessionDeletion = createMiddleware<SessionRouteEnv>(async (c, next) =
   }
 });
 
+// A closed imported session may have become active elsewhere while polling
+// was backed off. Refresh only its target and let the normal controls decide.
+const confirmExternalSession = createMiddleware<SessionRouteEnv>(async (c, next) => {
+  const ctx = c.get('ctx');
+  const session = ctx.registry.get(c.req.param('id')!);
+  if (session && ctx.confirmDiscovery && !await ctx.confirmDiscovery(session)) {
+    return c.json({ error: 'External session may be active or could not be confirmed. Refresh and retry.' }, 409);
+  }
+  await next();
+});
+
 /**
  * A session that is no longer active can still have a CLI process exiting: one whose stop outlasted
  * its wait, or the process of a turn. Until it has exited, Windows keeps the working folder in use,
@@ -3478,6 +3489,9 @@ sessionRoutes.post('/sessions', async (c) => {
 /** GET /sessions — list sessions */
 sessionRoutes.get('/sessions', (c) => {
   const ctx = c.get('ctx');
+  if (c.req.header('X-Cats-Dashboard') === 'sessions-visible') {
+    ctx.dashboardSessionsViewedAt = Date.now();
+  }
 
   const status = c.req.query('status') as SessionStatus | undefined;
   const provider = c.req.query('provider');
@@ -3530,6 +3544,8 @@ sessionRoutes.post('/sessions/discover', async (c) => {
     } : {}),
   });
 
+  // A manual refresh also indicates current interest, including non-Dashboard clients.
+  ctx.dashboardSessionsViewedAt = Date.now();
   return c.json({
     status: result.summary.status,
     summary: result.summary,
@@ -3700,7 +3716,7 @@ sessionRoutes.post('/sessions/:id/cancel', async (c) => {
 });
 
 /** POST /sessions/:id/reset — clear provider resume state and detach the worker */
-sessionRoutes.post('/sessions/:id/reset', async (c) => {
+sessionRoutes.post('/sessions/:id/reset', confirmExternalSession, async (c) => {
   const ctx = c.get('ctx');
   const runtime = getRuntimeSessionManager(ctx);
   const id = c.req.param('id');
@@ -4254,7 +4270,7 @@ sessionRoutes.post('/sessions/:id/compact/follow-through', async (c) => {
 });
 
 /** DELETE /sessions/:id — permanently remove session and delete .jsonl */
-sessionRoutes.delete('/sessions/:id', guardSessionDeletion, async (c) => {
+sessionRoutes.delete('/sessions/:id', guardSessionDeletion, confirmExternalSession, async (c) => {
   const ctx = c.get('ctx');
   const id = c.req.param('id');
   const session = ctx.registry.get(id);
@@ -4435,7 +4451,7 @@ sessionRoutes.delete('/sessions/:id', guardSessionDeletion, async (c) => {
 });
 
 /** POST /sessions/:id/resume — resume a discovered/inactive session */
-sessionRoutes.post('/sessions/:id/resume', async (c) => {
+sessionRoutes.post('/sessions/:id/resume', confirmExternalSession, async (c) => {
   const ctx = c.get('ctx');
   const id = c.req.param('id');
   const session = ctx.registry.get(id);

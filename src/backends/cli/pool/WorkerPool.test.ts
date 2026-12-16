@@ -342,6 +342,35 @@ describe('kill waits for the worker process to stop (its working folder is busy 
 });
 
 describe('standing grant holders (ADR-055)', () => {
+  it('wakes every idle reader on add and releases timed-out or aborted reads', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'cats-runtime-workerpool-watch-'));
+    const config = loadConfig({ HOME: root, USERPROFILE: '' }, { providerYaml: 'providers: { kimi: { instances: { native: {} } } }' });
+    const registry = new SessionRegistry(path.join(root, 'data'), undefined, config.providerDefaultInstances, config.providerDefaultTargets);
+    const pool = new WorkerPool(config, registry, {} as never, {} as never, {} as never, {} as never,
+      { getCachedAssessment: () => undefined } as never);
+    vi.useFakeTimers();
+    try {
+      const controller = new AbortController();
+      const first = pool.waitForStandingGrant(controller.signal);
+      controller.abort();
+      await first;
+      await pool.waitForStandingGrant(controller.signal);
+      expect(vi.getTimerCount()).toBe(0);
+      const timeout = pool.waitForStandingGrant(new AbortController().signal);
+      await vi.advanceTimersByTimeAsync(25_000);
+      await timeout;
+      const readers = Array.from({ length: 16 }, () => pool.waitForStandingGrant(new AbortController().signal));
+      expect(vi.getTimerCount()).toBe(16);
+      await pool.waitForStandingGrant(new AbortController().signal);
+      pool.standingGrantsFor('new').add('command', { until: 'session' });
+      await Promise.all(readers);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('lists only sessions that hold an unexpired grant, and forgets removed sessions', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'cats-runtime-workerpool-grants-'));
     try {

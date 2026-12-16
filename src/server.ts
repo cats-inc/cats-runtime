@@ -42,6 +42,8 @@ import { PiSessionScanner } from './backends/cli/discovery/PiSessionScanner.js';
 import { GooseNativeSessionService } from './backends/cli/goose/GooseNativeSessionService.js';
 import { JunieSessionScanner } from './backends/cli/junie/JunieSessionScanner.js';
 import { syncNativeSessions } from './backends/cli/discovery/nativeDiscovery.js';
+import { CursorSessionWatch } from './backends/cli/cursor/CursorSessionWatch.js';
+import { DiscoveryCadence, usesAdaptiveDiscovery, type CheckListing } from './core/runtime/discoveryCadence.js';
 import { isDockerContainerRunning } from './backends/cli/discovery/dockerDiscovery.js';
 import {
   WslDiscoveryStatusStore,
@@ -534,8 +536,48 @@ export function createDiscoveryController(
   ]);
 
   const timers: Array<ReturnType<typeof setInterval>> = [];
+  const cursorWatches: CursorSessionWatch[] = [];
+  const confirmations = new Map<string, (session: SessionInfo) => Promise<boolean>>();
+  const confirmDiscovery = async (session: SessionInfo) => {
+    if (session.origin !== 'discovered' || session.status !== 'closed'
+      || session.providerSessionUnavailable || session.providerSessionPersistence === 'ephemeral'
+      || ctx.config.externalSessionLiveWindowMs <= 0 || ctx.runtime?.isAttached(session.id)) return true;
+    const key = providerSelectionKey({
+      provider: session.providerName,
+      backend: session.providerBackend ?? 'cli',
+      instance: session.providerInstanceId || 'default',
+    });
+    const confirm = confirmations.get(key);
+    if (!confirm) return true;
+    const activeGeneration = generation;
+    return await confirm(session) && started && activeGeneration === generation
+      && ctx.registry.get(session.id) === session;
+  };
   let started = false;
   let generation = 0;
+  const scheduleTarget = (
+    target: SelectedProviderTarget,
+    cadence: DiscoveryCadence | undefined,
+    scan: (check?: CheckListing) => Promise<void>,
+  ) => {
+    let pending: Promise<void> | undefined;
+    const run = (check?: CheckListing) => {
+      pending = scan(check).finally(() => { pending = undefined; });
+      return pending;
+    };
+    if (cadence) {
+      confirmations.set(providerSelectionKey(target), async session => {
+        // A wakeup or user action can coincide with a slow periodic scan.
+        // Wait for that result and use it if fresh, without racing the provider.
+        while (pending) await pending;
+        return cadence.confirm(session, ctx.config.externalSessionLiveWindowMs, run);
+      });
+    }
+    void run();
+    return setInterval(() => {
+      if (!pending) void run();
+    }, ctx.config.nativeDiscoveryIntervalMs);
+  };
   const wslDistroInspector = options.wslDistroInspector || isWslDistroRunning;
   const wslDiscoveryPolicy = ctx.config.wslDiscoveryPolicy ?? 'always';
   const dockerDiscoveryPolicy = ctx.config.dockerDiscoveryPolicy ?? 'if_running';
@@ -576,7 +618,7 @@ export function createDiscoveryController(
   const startNativeDiscovery = (
     name: 'cursor' | 'goose' | 'kiro' | 'kilo' | 'opencode' | 'kimi',
     instanceId: string,
-    listAllSessions: () => Promise<Array<{
+    listAllSessions: (sessionIds?: string[]) => Promise<Array<{
       providerSessionId: string;
       cwd: string;
       summary?: string;
@@ -585,7 +627,11 @@ export function createDiscoveryController(
       model?: string;
     }>>,
   ): ReturnType<typeof setInterval> | null => {
-    let running = false;
+    const scanGeneration = generation;
+    const current = () => started && generation === scanGeneration;
+    const cadence = usesAdaptiveDiscovery(ctx.config)
+      ? new DiscoveryCadence(ctx.config.nativeDiscoveryIntervalMs, 60_000) : undefined;
+    let cursorWatch: CursorSessionWatch | undefined;
     const label = name === 'cursor'
       ? 'Cursor'
       : name === 'goose'
@@ -601,11 +647,13 @@ export function createDiscoveryController(
       ? name
       : `${name}@${instanceId}`;
 
-    const scan = async (): Promise<void> => {
-      if (running || !started) return;
-      running = true;
+    const scan = async (check?: CheckListing): Promise<void> => {
+      if (!current()) return;
 
       try {
+        const due = !!check || !cadence || cadence.due(ctx.dashboardSessionsViewedAt);
+        const changes = check ? undefined : cursorWatch?.takeChanges(due);
+        if (!due && !changes) return;
         if (name === 'cursor' || name === 'kiro') {
           const runtime = resolveProviderInstance(
             ctx.config,
@@ -613,17 +661,28 @@ export function createDiscoveryController(
             instanceId,
           ).commandConfig.runtime;
           if (runtime.mode === 'wsl') {
+            if (check) {
+              if (wslDiscoveryPolicy === 'if_running'
+                && !await wslDistroInspector(runtime.distro || 'Ubuntu')) return;
+              if (current()) check(await listAllSessions());
+              return;
+            }
             const result = await runWslAwareNativeDiscovery({
               provider: name,
               providerInstanceId: instanceId,
-              listAllSessions,
+              listAllSessions: async () => {
+                const sessions = await listAllSessions();
+                cadence?.observe(sessions, ctx.config.externalSessionLiveWindowMs);
+                return sessions;
+              },
               registry: ctx.registry,
               runtime,
               policy: wslDiscoveryPolicy,
               statusStore: wslDiscoveryStatus,
               inspector: wslDistroInspector,
-              isCurrent: () => started,
+              isCurrent: current,
             });
+            if (result.outcome === 'scanned') cadence?.completed();
             if (result.outcome === 'scanned' && result.newCount > 0) {
               console.log(
                 `[discovery:${discoveryLabel}] Imported ${result.newCount} native ${label} session(s)`,
@@ -656,14 +715,20 @@ export function createDiscoveryController(
           }
         }
 
-        const sessions = await listAllSessions();
-        if (!started) return;
+        if (!current()) return;
+        const ids = !due && Array.isArray(changes) ? changes : undefined;
+        const sessions = ids ? await listAllSessions(ids) : await listAllSessions();
+        if (!current()) return;
+        if (check) return check(sessions);
+        cadence?.observe(sessions, ctx.config.externalSessionLiveWindowMs);
         const { newCount } = syncNativeSessions(
           ctx.registry,
           name,
           sessions,
           instanceId,
+          { partial: !!ids },
         );
+        if (!ids) cadence?.completed();
         if (newCount > 0) {
           console.log(
             `[discovery:${discoveryLabel}] Imported ${newCount} native ${label} session(s)`,
@@ -674,8 +739,6 @@ export function createDiscoveryController(
           `[discovery:${discoveryLabel}] Native scan failed:`,
           (error as Error).message,
         );
-      } finally {
-        running = false;
       }
     };
 
@@ -691,11 +754,21 @@ export function createDiscoveryController(
       return null;
     }
 
-    void scan();
-
-    return setInterval(() => {
-      void scan();
-    }, ctx.config.nativeDiscoveryIntervalMs);
+    if (cadence && name === 'cursor') {
+      const instance = resolveProviderInstance(ctx.config, name, instanceId);
+      if (instance.commandConfig.runtime.mode === 'native') {
+        const env = getRuntimeConfigEnv(ctx.config);
+        try {
+          cursorWatch = new CursorSessionWatch(
+            instance.cursorChatsDir || ctx.config.cursorChatsDir, env.HOME || env.USERPROFILE,
+          );
+          cursorWatches.push(cursorWatch);
+        } catch {
+          // Python can expand some paths (e.g. ~user) that the host cannot watch.
+        }
+      }
+    }
+    return scheduleTarget({ provider: name, backend: 'cli', instance: instanceId }, cadence, scan);
   };
 
   return {
@@ -703,6 +776,7 @@ export function createDiscoveryController(
       if (started) return;
       started = true;
       const activeGeneration = ++generation;
+      ctx.confirmDiscovery = confirmDiscovery;
 
       for (const entry of watcherEntries) {
         startWatcher(entry.name, entry.watcher);
@@ -711,15 +785,16 @@ export function createDiscoveryController(
       const agentBackend = ctx.agentBackend;
       if (agentBackend && ctx.config.nativeDiscoveryIntervalMs > 0) {
         for (const target of listAgentSessionDiscoveryTargets(ctx.config)) {
-          let running = false;
+          const cadence = usesAdaptiveDiscovery(ctx.config)
+            ? new DiscoveryCadence(ctx.config.nativeDiscoveryIntervalMs, 300_000) : undefined;
           let unsupported = false;
           const sessionIdentities = () => JSON.stringify(ctx.registry.list({ provider: target.provider })
             .filter((session) => session.providerBackend === 'agent'
               && (session.providerInstanceId || 'default') === target.instanceId)
             .map((session) => [session.id, session.providerSessionId]).sort());
-          const scan = async () => {
-            if (running || unsupported || !started || generation !== activeGeneration) return;
-            running = true;
+          const scan = async (check?: CheckListing) => {
+            if (unsupported || !started || generation !== activeGeneration) return;
+            if (!check && cadence && !cadence.due(ctx.dashboardSessionsViewedAt)) return;
             const selection = ctx.bootstrapService?.selection;
             let operationId: string | undefined;
             try {
@@ -738,7 +813,10 @@ export function createDiscoveryController(
                 unsupported = true;
                 return;
               }
+              if (check) return check(catalog.sessions);
+              cadence?.observe(catalog.sessions, ctx.config.externalSessionLiveWindowMs);
               importAgentSessions(ctx.registry, target, catalog.sessions);
+              cadence?.completed();
             } catch (error) {
               console.warn(
                 `[discovery:${target.provider}@${target.instanceId}] Agent scan failed:`,
@@ -746,11 +824,11 @@ export function createDiscoveryController(
               );
             } finally {
               if (operationId) selection?.releaseOperation(operationId);
-              running = false;
             }
           };
-          void scan();
-          timers.push(setInterval(() => { void scan(); }, ctx.config.nativeDiscoveryIntervalMs));
+          timers.push(scheduleTarget({
+            provider: target.provider, backend: 'agent', instance: target.instanceId,
+          }, cadence, scan));
         }
       }
 
@@ -758,7 +836,7 @@ export function createDiscoveryController(
         const timer = startNativeDiscovery(
           'cursor',
           instance.id,
-          () => resolveCursorNative(instance.id).listAllSessions(),
+          (ids) => resolveCursorNative(instance.id).listAllSessions(ids ? { sessionIds: ids } : {}),
         );
         if (timer) timers.push(timer);
       }
@@ -808,6 +886,9 @@ export function createDiscoveryController(
       if (!started) return;
       started = false;
       generation += 1;
+      confirmations.clear();
+      if (ctx.confirmDiscovery === confirmDiscovery) delete ctx.confirmDiscovery;
+      for (const watcher of cursorWatches.splice(0)) watcher.close();
       for (const entry of watcherEntries) {
         entry.watcher.stop();
       }
@@ -1008,13 +1089,18 @@ export function createRuntimeServer(
   const wakeup = new RuntimeWakeupService({
     persistPath: join(dataDir, 'wakeups.json'),
     sessionExists: (sessionId) => registry.get(sessionId) !== undefined,
-    wakeSession: async (sessionId) =>
-      ensureSessionAwake({
+    wakeSession: async (sessionId) => {
+      const session = registry.get(sessionId);
+      if (session && context.confirmDiscovery && !await context.confirmDiscovery(session)) {
+        throw new Error('External session may be active. Refresh and retry.');
+      }
+      return ensureSessionAwake({
         config,
         registry,
         runtime,
         sessionId,
-      }),
+      });
+    },
   });
   const providerModelCatalog = new ProviderModelCatalogService(config, {
     agentBackend,

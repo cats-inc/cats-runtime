@@ -28,6 +28,8 @@ export interface CursorHistoryMessage {
 export type CursorCommandRunner = CommandRunner;
 export interface CursorSessionListOptions {
   startIfNeeded?: boolean;
+  /** Local watch updates only. A filtered listing must never prune unrelated sessions. */
+  sessionIds?: string[];
 }
 
 export interface CursorNativeSessionServiceOptions {
@@ -106,6 +108,7 @@ export class CursorNativeSessionService {
 
     const result = await this.runJsonScript<RawCursorSession[]>(LIST_ALL_CURSOR_SESSIONS_PY, [
       this.chatsDir,
+      ...(options.sessionIds ? [JSON.stringify(options.sessionIds)] : []),
     ]);
     return result
       .filter((item) =>
@@ -647,7 +650,7 @@ def find_transcript_paths(base_dir, session_id, workspace=None):
     return matches
 
 
-def collect_store_sessions(base_dir):
+def collect_store_sessions(base_dir, requested=None):
     result = []
     if not os.path.isdir(base_dir):
         return result
@@ -660,6 +663,8 @@ const CURSOR_PY_SHARED_D = String.raw`
             continue
 
         for session_id in sorted(os.listdir(workspace_dir)):
+            if requested is not None and session_id not in requested:
+                continue
             session_path = os.path.join(workspace_dir, session_id)
             store_db = os.path.join(session_path, "store.db")
             if not os.path.isfile(store_db):
@@ -729,7 +734,7 @@ const CURSOR_PY_SHARED_D = String.raw`
     return result
 
 
-def collect_transcript_sessions(base_dir):
+def collect_transcript_sessions(base_dir, requested=None):
     result = []
     projects_dir = get_projects_dir(base_dir)
     if not os.path.isdir(projects_dir):
@@ -760,6 +765,8 @@ def collect_transcript_sessions(base_dir):
             if not transcript_path or not session_id:
                 continue
 
+            if requested is not None and session_id not in requested:
+                continue
             summary = summarize_transcript(transcript_path)
 
             result.append({
@@ -808,7 +815,8 @@ const LIST_ALL_CURSOR_SESSIONS_PY = String.raw`
 ${CURSOR_PY_SHARED}
 
 base_dir = os.path.expanduser(sys.argv[1])
-result = merge_sessions(collect_store_sessions(base_dir) + collect_transcript_sessions(base_dir))
+requested = set(json.loads(sys.argv[2])) if len(sys.argv) > 2 else None
+result = merge_sessions(collect_store_sessions(base_dir, requested) + collect_transcript_sessions(base_dir, requested))
 print(json.dumps(result))
 `;
 

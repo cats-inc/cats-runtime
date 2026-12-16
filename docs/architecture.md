@@ -901,6 +901,23 @@ path is intentionally narrow:
     shortcut over that same follow-through contract
 22. Stream events are returned directly to the caller
 
+### Idle session discovery
+
+Each target gets an immediate startup scan and a five-second scheduling tick.
+With no interval override, idle scans double their delay to a limit of 60
+seconds for native stores or 300 seconds for ACP agents. A visible session
+list, a manual refresh or recent activity reported by that target restores
+the base cadence. Activity is measured from the last successful observation.
+An explicit interval retains fixed polling and zero retains manual discovery.
+No data migration is required. The scheduler and caches live in memory.
+
+Native Cursor watches the chats and projects roots. File changes are coalesced
+until the next tick. Targeted updates read only affected sessions and cannot
+prune the registry. Renames, ambiguous changes and periodic reconciliation
+use a full listing. Unavailable watches fall back to periodic reconciliation.
+The Codex watcher returns a complete snapshot on each scan, reusing metadata
+for unchanged files and dropping entries for missing or truncated logs.
+
 For WSL-backed Cursor/Kiro discovery:
 
 1. Background discovery enumerates configured Cursor/Kiro provider instances
@@ -938,8 +955,8 @@ For file-backed providers:
 
 For agent-backed providers such as Devin:
 
-1. Each configured agent instance is listed asynchronously at startup and at the
-   native discovery interval, independent of the provider's default target.
+1. Each configured agent instance follows its own discovery schedule,
+   independent of the provider's default target.
 2. Enumeration only negotiates capabilities and lists existing sessions. It does
    not create sessions or block runtime readiness. Unsupported agents stop
    polling until discovery restarts; failed listings preserve the registry.

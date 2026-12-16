@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { appendFileSync, mkdirSync, renameSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { CodexSessionScanner } from './CodexSessionScanner.js';
@@ -26,6 +26,36 @@ describe('CodexSessionScanner', () => {
     const scanner = new CodexSessionScanner(tmpDir);
     const result = await scanner.scan();
     expect(result).toEqual([]);
+  });
+
+  it('reads only changed logs while returning a complete independent snapshot', async () => {
+    const day = join(tmpDir, '2026', '03', '07');
+    mkdirSync(day, { recursive: true });
+    const first = join(day, 'first.jsonl');
+    const second = join(day, 'second.jsonl');
+    const meta = (id: string) => JSON.stringify({ type: 'session_meta', payload: { id } }) + '\n';
+    writeFileSync(first, meta('one'));
+    writeFileSync(second, meta('two'));
+    const scanner = new CodexSessionScanner(tmpDir);
+    const parse = vi.spyOn(scanner, 'parseSessionFile' as never);
+    const initial = await scanner.scan();
+    initial[0].providerSessionId = 'mutated';
+    expect((await scanner.scan()).map(s => s.providerSessionId).sort()).toEqual(['one', 'two']);
+    expect(parse).toHaveBeenCalledTimes(2);
+
+    appendFileSync(first, '{"type":"event_msg","payload":{"type":"agent_message"}}\n');
+    expect((await scanner.scan()).find(s => s.providerSessionId === 'one')?.messageCount).toBe(1);
+    expect(parse).toHaveBeenCalledTimes(3);
+    expect(parse).toHaveBeenLastCalledWith(first);
+    writeFileSync(join(day, 'replacement'), meta('new'));
+    renameSync(join(day, 'replacement'), second);
+    writeFileSync(first, '');
+    expect((await scanner.scan()).map(s => s.providerSessionId)).toEqual(['new']);
+    renameSync(second, join(day, 'away'));
+    expect(await scanner.scan()).toEqual([]);
+    renameSync(join(day, 'away'), second);
+    expect((await scanner.scan()).map(s => s.providerSessionId)).toEqual(['new']);
+    expect(parse).toHaveBeenCalledTimes(5);
   });
 
   it('discovers a session from YYYY/MM/DD structure', async () => {
