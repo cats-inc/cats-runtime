@@ -4691,6 +4691,9 @@ Targets that have not been probed yet, plus non-CLI backends, return
 All CLI light checks use command resolution and installation metadata. Setup,
 execution preparation, and health/availability checks never execute provider
 commands, including after metadata failures and even when live mode is requested.
+Concurrent native npm checks with the same timeout can share one global
+package listing. Each target uses its own entry, and later scans do not reuse
+that listing.
 Only `purpose=diagnostics` with `probeMode=live` runs compatibility commands.
 A resolved command uses the best-known adapter with `degraded`, unverified
 compatibility and no claimed help signature or live validation. It remains usable;
