@@ -10,13 +10,17 @@ type Standing = NonNullable<InteractionAnswer['standingGrant']>;
 export class StandingGrants {
   private readonly grants = new Map<GrantCategory, { until: Standing['until']; grantedAt: number; expiresAt?: number }>();
 
-  constructor(private readonly now: () => number = Date.now) {}
+  constructor(
+    private readonly now: () => number = Date.now,
+    private readonly onAdded?: () => void,
+  ) {}
 
   add(category: GrantCategory, standing: Standing): void {
     const at = this.now();
     this.grants.set(category, standing.until === 'session'
       ? { until: 'session', grantedAt: at }
       : { until: 'time', grantedAt: at, expiresAt: at + standing.durationMs });
+    this.onAdded?.();
   }
 
   covers(category: GrantCategory): boolean {
