@@ -25,4 +25,23 @@ describe('background discovery', () => {
     expect(inactive.due(undefined, now + 5_000)).toBe(false);
     expect(active.due(undefined, now + 5_000)).toBe(true);
   });
+
+  it('keeps the minimum gap for expensive targets while viewed or externally active', () => {
+    const start = Date.now();
+    const scans = (each: (cadence: DiscoveryCadence, now: number) => number | undefined) => {
+      const cadence = new DiscoveryCadence(5000, 1_800_000, 60_000);
+      const seen = [];
+      for (let seconds = 0; seconds <= 200; seconds += 5) {
+        const now = start + seconds * 1000;
+        if (cadence.due(each(cadence, now), now)) seen.push(seconds);
+      }
+      return seen;
+    };
+    expect(scans(() => undefined)).toEqual([0, 60, 180]);
+    expect(scans((_cadence, now) => now)).toEqual([0, 60, 120, 180]);
+    expect(scans((cadence) => {
+      cadence.observe([{ lastActivity: new Date().toISOString() }], 15_000);
+      return undefined;
+    })).toEqual([0, 60, 120, 180]);
+  });
 });

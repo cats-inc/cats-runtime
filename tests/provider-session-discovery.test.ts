@@ -94,12 +94,12 @@ describe('automatic provider session discovery', () => {
       const [session] = runtime.context.registry.list({ provider: 'devin' });
       let finish!: () => void;
       list.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve(catalog); }));
-      await vi.advanceTimersByTimeAsync(5_000);
+      await vi.advanceTimersByTimeAsync(30_000);
       const confirmation = runtime.context.confirmDiscovery!(session);
       await vi.advanceTimersByTimeAsync(5_000);
       finish();
       expect(await confirmation).toBe(true);
-      expect(list).toHaveBeenCalledTimes(4);
+      expect(list).toHaveBeenCalledTimes(2);
     } finally {
       discovery.stop();
       vi.useRealTimers();
@@ -117,18 +117,20 @@ describe('automatic provider session discovery', () => {
       discovery.start();
       await vi.advanceTimersByTimeAsync(30_000);
       const [session] = runtime.context.registry.list({ provider: 'devin' });
-      expect(list).toHaveBeenCalledTimes(3);
+      expect(list).toHaveBeenCalledTimes(1);
       lastActivity = new Date().toISOString();
       const url = `/sessions/${session.id}`;
       const resume = await runtime.app.request(url + '/resume', { method: 'POST' });
       expect(resume.status).toBe(409);
-      expect(list).toHaveBeenCalledTimes(4);
+      expect(list).toHaveBeenCalledTimes(2);
       const deletion = await runtime.app.request(url, { method: 'DELETE' });
       expect(deletion.status).toBe(409);
-      expect(list).toHaveBeenCalledTimes(5);
+      expect(list).toHaveBeenCalledTimes(3);
       expect(runtime.context.registry.get(session.id)).toBeDefined();
+      await vi.advanceTimersByTimeAsync(25_000);
+      expect(list).toHaveBeenCalledTimes(3);
       await vi.advanceTimersByTimeAsync(5_000);
-      expect(list).toHaveBeenCalledTimes(6);
+      expect(list).toHaveBeenCalledTimes(4);
       await vi.advanceTimersByTimeAsync(45_000);
       const wakeup = runtime.context.wakeup!;
       const { request } = wakeup.create({
@@ -163,10 +165,10 @@ describe('automatic provider session discovery', () => {
     try {
       discovery.start();
       await vi.advanceTimersByTimeAsync(3_600_000);
-      expect(list).toHaveBeenCalledTimes(17);
+      expect(list).toHaveBeenCalledTimes(6);
       discovery.stop();
       discovery.start();
-      expect(list).toHaveBeenCalledTimes(18);
+      expect(list).toHaveBeenCalledTimes(7);
     } finally {
       discovery.stop();
       vi.useRealTimers();
@@ -229,33 +231,38 @@ describe('automatic provider session discovery', () => {
     }
   });
 
-  it('backs off idle agents and wakes for visible dashboard refreshes, not ordinary reads', async () => {
+  it('scans agents at most once a minute for a visible dashboard, not for ordinary reads', async () => {
     const { runtime, discovery } = fixture(true, null);
     const list = vi.spyOn(runtime.context.agentBackend!, 'listSessions')
       .mockResolvedValue({ supported: true, summary: '', sessions: [] });
     vi.useFakeTimers();
     try {
       discovery.start();
+      const view = async (seconds: number) => {
+        for (let elapsed = 0; elapsed < seconds; elapsed += 5) {
+          await runtime.app.request('/sessions', { headers: { 'X-Cats-Dashboard': 'sessions-visible' } });
+          await vi.advanceTimersByTimeAsync(5_000);
+        }
+      };
       expect(list).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(35_000);
-      expect(list).toHaveBeenCalledTimes(4);
+      await vi.advanceTimersByTimeAsync(180_000);
+      expect(list).toHaveBeenCalledTimes(3);
       await runtime.app.request('/sessions');
-      await vi.advanceTimersByTimeAsync(10_000);
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(list).toHaveBeenCalledTimes(3);
+      // Opening the Dashboard refreshes a stale target on the next tick.
+      await view(5);
       expect(list).toHaveBeenCalledTimes(4);
-      await runtime.app.request('/sessions', { headers: { 'X-Cats-Dashboard': 'sessions-visible' } });
+      await view(55);
       expect(list).toHaveBeenCalledTimes(4);
-      await vi.advanceTimersByTimeAsync(10_000);
+      await view(65);
       expect(list).toHaveBeenCalledTimes(6);
-      await vi.advanceTimersByTimeAsync(15_000);
-      expect(list).toHaveBeenCalledTimes(8);
       const manual = await runtime.app.request('/sessions/discover', { method: 'POST' });
       expect(manual.status).toBe(200);
-      expect(list).toHaveBeenCalledTimes(9);
-      await vi.advanceTimersByTimeAsync(5_000);
-      expect(list).toHaveBeenCalledTimes(10);
+      expect(list).toHaveBeenCalledTimes(7);
       discovery.stop();
-      await vi.advanceTimersByTimeAsync(300_000);
-      expect(list).toHaveBeenCalledTimes(10);
+      await vi.advanceTimersByTimeAsync(1_800_000);
+      expect(list).toHaveBeenCalledTimes(7);
     } finally {
       discovery.stop();
       vi.useRealTimers();

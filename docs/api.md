@@ -2540,8 +2540,9 @@ runtime already knows native fork cannot be honored from this parent, and
 `reason` explains why when relevant.
 
 `GET /sessions` reads the registry. The visible Dashboard supplies
-`X-Cats-Dashboard: sessions-visible` to keep automatic discovery at the base
-interval for 12 seconds. The response uses the current snapshot without
+`X-Cats-Dashboard: sessions-visible` to keep automatic discovery at its shortest
+interval for 12 seconds: the base interval for native CLI stores and one minute
+for ACP agents. The response uses the current snapshot without
 waiting for the next scan. Ordinary polling does not signal Dashboard activity.
 
 The compact session read model includes:
@@ -5172,10 +5173,12 @@ instance's runtime and report V3 sessions only, with each session's title as
 ### Agent Session Discovery
 
 Configured agent instances are listed automatically on startup. By default
-the five-second base interval grows to five minutes while idle. Native CLI
-polling backs off to one minute. The interval reported by discovery status
-is the base interval. An explicit positive `CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS`
-sets a fixed interval. Zero disables both types of background scan.
+later listings are at least one minute apart, because each one starts an agent
+process, and grow to 30 minutes apart while idle. Native CLI polling runs at
+the five-second base interval and backs off to one minute. The interval
+reported by discovery status is the base interval. An explicit positive
+`CATS_RUNTIME_NATIVE_DISCOVERY_INTERVAL_MS` sets a fixed interval. Zero
+disables both types of background scan.
 
 When adaptive polling is enabled, reset, resume, delete and scheduled wakeup
 of a closed external session first check its target if the last complete

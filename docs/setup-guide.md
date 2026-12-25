@@ -138,9 +138,11 @@ import the sessions Devin already owns — `sessionId`, `cwd`, `title`, and
 deleting one of those runtime sessions also deletes it inside Devin, rather than
 only dropping the local record.
 
-Agent sessions are discovered on startup. By default the Runtime checks every
-five seconds while the Dashboard is visible. Idle scans gradually slow to once
-every five minutes per agent and once per minute for native CLI stores.
+Agent sessions are discovered on startup. While the Dashboard is visible, the
+Runtime by default checks each agent once a minute and native CLI stores every
+five seconds. Idle scans gradually slow to once every 30 minutes per agent and
+once per minute for native CLI stores. Each agent check starts the agent, and
+Devin keeps a log for every start in `~/.local/share/devin/cli/logs` on Linux.
 The Dashboard's Scan action still requests an immediate listing.
 Every configured agent instance participates, including non-default targets.
 The Dashboard's regular list refresh picks up imported sessions without a
