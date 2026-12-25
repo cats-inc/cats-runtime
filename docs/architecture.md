@@ -905,9 +905,11 @@ path is intentionally narrow:
 
 Each target gets an immediate startup scan and a five-second scheduling tick.
 With no interval override, idle scans double their delay to a limit of 60
-seconds for native stores or 300 seconds for ACP agents. A visible session
+seconds for native stores or 30 minutes for ACP agents. A visible session
 list, a manual refresh or recent activity reported by that target restores
-the base cadence. Activity is measured from the last successful observation.
+the shortest cadence: every tick for native stores and once a minute for ACP
+agents. Listing an ACP agent starts a process, and some agents keep a log file
+for every start. Activity is measured from the last successful observation.
 An explicit interval retains fixed polling and zero retains manual discovery.
 No data migration is required. The scheduler and caches live in memory.
 

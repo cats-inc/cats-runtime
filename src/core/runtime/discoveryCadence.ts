@@ -27,17 +27,20 @@ export class DiscoveryCadence {
   constructor(
     private readonly baseMs: number,
     private readonly maxMs: number,
+    /** Shortest gap between background scans, for targets whose listing is expensive. */
+    private readonly minMs = baseMs,
   ) {}
 
   /** Called only on a free tick. A missed or failed scan cannot block future ticks. */
   due(viewedAt?: number, now = Date.now()): boolean {
     const visible = viewedAt !== undefined && now >= viewedAt && now - viewedAt < VIEW_WINDOW_MS;
-    if (this.lastScan !== undefined && now >= this.lastScan && !visible && now < this.nextScan) {
+    // A setInterval tick can arrive a millisecond early.
+    if (this.lastScan !== undefined && now >= this.lastScan
+      && (now < this.lastScan + this.minMs - 50 || (!visible && now < this.nextScan))) {
       return false;
     }
     this.lastScan = now;
-    this.delay = visible || !this.delay ? this.baseMs : Math.min(this.delay * 2, this.maxMs);
-    // A setInterval tick can arrive a millisecond early.
+    this.delay = visible || !this.delay ? this.minMs : Math.min(this.delay * 2, this.maxMs);
     this.nextScan = now + this.delay - 50;
     return true;
   }
@@ -69,7 +72,7 @@ export class DiscoveryCadence {
     return idle;
   }
 
-  /** Preserve the short cadence while the provider reports live external work. */
+  /** Preserve the shortest cadence while the provider reports live external work. */
   observe(sessions: ReadonlyArray<{ lastActivity?: string }>, liveMs: number): void {
     if (liveMs <= 0) return;
     const now = Date.now();

@@ -785,8 +785,11 @@ export function createDiscoveryController(
       const agentBackend = ctx.agentBackend;
       if (agentBackend && ctx.config.nativeDiscoveryIntervalMs > 0) {
         for (const target of listAgentSessionDiscoveryTargets(ctx.config)) {
+          // Every listing starts an agent process, and Devin, for one, keeps a log
+          // file for every start.
           const cadence = usesAdaptiveDiscovery(ctx.config)
-            ? new DiscoveryCadence(ctx.config.nativeDiscoveryIntervalMs, 300_000) : undefined;
+            ? new DiscoveryCadence(ctx.config.nativeDiscoveryIntervalMs, 1_800_000, 60_000)
+            : undefined;
           let unsupported = false;
           const sessionIdentities = () => JSON.stringify(ctx.registry.list({ provider: target.provider })
             .filter((session) => session.providerBackend === 'agent'
