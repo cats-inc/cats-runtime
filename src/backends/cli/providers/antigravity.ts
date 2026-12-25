@@ -67,6 +67,7 @@ interface AntigravityNativeStepUpdate {
   usage?: AntigravityNativeUsage;
   tool_name?: unknown;
   tool_info?: AntigravityNativeToolInfo;
+  subagent_info?: unknown;
 }
 
 interface AntigravityNativeInit {
@@ -294,7 +295,9 @@ export class AntigravityProvider implements Provider {
       return this.parseAgentResponse(event, step);
     }
 
-    if (stepType === 'tool') {
+    // agy 1.6.4 reports invoke_subagent as its own step type, with the same states and step_index
+    // but `subagent_info` in place of `tool_info`. It is still one tool call to every consumer.
+    if (stepType === 'tool' || stepType === 'subagent') {
       return this.parseToolStep(event, step);
     }
 
@@ -348,7 +351,7 @@ export class AntigravityProvider implements Provider {
       if (toolId) {
         this.pendingTools.set(toolId, toolName);
       }
-      const toolArgs = asRecord(toolInfo.parameters);
+      const toolArgs = asRecord(toolInfo.parameters) ?? asRecord(step.subagent_info);
       return observeNormalized(this.evolutionObserver, {
         rawEventType: 'step_update:tool:ACTIVE',
         rawSample: event,
