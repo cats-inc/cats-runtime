@@ -173,7 +173,7 @@ function entryBody(scope, entry, rowId) {
     listedOptions = '<span class="quiet">none</span>';
   }
 
-  const labelDiff = comparison.labelCompared && observed?.label != null && observed.label !== entry.label;
+  const labelDiff = entry.labelDiffers;
   let listedLabel = '';
   if (observed?.label != null) {
     listedLabel = comparison.labelCompared

@@ -34,8 +34,20 @@ when those screens already establish the requested values/defaults. Follow
   previous release. Builds through 2.1.285 embed them as a single-quoted literal, 2.1.286 to at
   least 2.1.296 as a template literal with real line breaks, and 2.1.300 and later as a
   double-quoted literal. The helper reads all three, and the [catalog probe](../catalog-probe.md)
-  uses it to decide whether a capture is needed. A probe note `No embedded changelog literal`
-  means the format moved again: fix the helper and its test before trusting a clean Claude scope.
+  uses it to decide whether a capture is needed. By 2.1.347 builds embed no notes: the CLI downloads
+  them to `<config dir>/cache/changelog.md` (`~/.claude` by default). `--cache <that file>` reads it
+  when the binary has none, and the result's `source` says which was used. A cache whose newest
+  version is not newer than `--since` is an error, because it cannot say what changed. When the CLI
+  version changed and neither source is readable, the probe reports `signal-unreadable` to the agent:
+  capture the picker, or fix the helper and its test, before trusting a clean Claude scope.
+- `scripts/project-claude-model-catalog.mjs --cache <config dir>/cache/model-catalog/<ids>-cc.json
+  --cli-version <version> --output <fixture>` projects the account model catalog that the signed-in
+  CLI caches (seen on 2.1.358): ids, labels, section, effort lists, default effort, limits and what
+  each alias resolves to. The file name holds account identifiers and the document the saved
+  selection; the projection copies neither, so never paste the source path into evidence. On 2.1.358
+  it agreed with every picker row and also listed one `deprecated`, `disabled` row that the picker
+  leaves out. Use it to plan and cross-check a capture. The picker still decides membership, order
+  and `(default)`, and `maxInputTokens` is the model's limit, not a session's context window.
 
 
 ## Agent-operated capture
@@ -54,7 +66,8 @@ Use this only when the operator asks the agent to collect the picker. Follow
 - Hash the settings file that `/model` writes before launch. The prompt glyph U+276F is followed by
   U+00A0, so match separators with `\s`. Type `/model` and open it only when the prompt holds exactly
   that command.
-- The footer reads `Enter to set as default · s to use this session only · Esc to cancel`. Traverse
+- The footer reads `Enter to set as default · s to use this session only · Esc to cancel`; 2.1.358
+  writes `↑/↓ to navigate` first and `enter` in lower case, and both helpers accept either. Traverse
   with arrow keys only. Escape cancels and prints `Kept model as ...`; exit the CLI with `/exit`.
 - A long list scrolls with eight rows visible. Edge rows carry `↑`/`↓` in the highlight column.
   One `… +N models` line counts every row out of view through 2.1.283; from 2.1.284 it counts only
@@ -74,7 +87,9 @@ Use this only when the operator asks the agent to collect the picker. Follow
   both ends, so walk Right to the highest level and Left to the lowest (the helper does both).
 - The picker does not display row values. After the arrow-only traversal, choose each row with `s`
   in the dedicated window and read `/status`, with `Read-ClaudePickerRowStatus.ps1` on Windows:
-  `alias (id)` means the row sets the alias, and a bare id means it sets that id. Confirm the
+  `alias (id)` means the row sets the alias, and a bare id means it sets that id. A suffix such as
+  `· claude-sonnet-5-6 in plan mode` (Haiku 5.5 on 2.1.358) names the model that plan mode uses
+  instead; keep it in the entry's notes. Confirm the
   settings hash after each row; `s` left it unchanged on 2.1.282 and 2.1.285.
 - From 2.1.284 Ultracode is a separate `/effort` toggle rather than an effort level, and no picker
   row cycles it. The 2.1.285 parser still accepts `--effort ultracode` as a legacy alias of

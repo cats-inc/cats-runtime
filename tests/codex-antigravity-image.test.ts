@@ -84,6 +84,9 @@ describe('bounded Codex image generation', () => {
 describe('bounded Antigravity image generation', () => {
   const init = (id: string) => ({ event: 'init', conversation_id: id, init: { cwd: '.', tools: [] } });
   const tool = (index: number, name: string) => ({ event: 'step_update', step_update: { step_index: index, step_type: 'tool', state: 'ACTIVE', tool_name: name, tool_info: { name } } });
+  // agy 1.6.4 gives the delegation its own step type.
+  const subagent = (index: number, children = 1) => ({ event: 'step_update', step_update: { step_index: index, step_type: 'subagent', state: 'ACTIVE',
+    tool_name: 'invoke_subagent', subagent_info: { subagents: Array.from({ length: children }, () => ({ type_name: 'image-generator' })) } } });
   it('prints stream-json with skipped prompts, terminal restrictions and one delegated image call', async () => {
     const { input } = await fixture('antigravity');
     const { args } = antigravityImageInvocation(input);
@@ -91,13 +94,13 @@ describe('bounded Antigravity image generation', () => {
     expect(args[1]).toContain(JSON.stringify(input.prompt));
     for (const flag of ['--dangerously-skip-permissions', '--sandbox']) expect(args).toContain(flag);
     expect(args[args.indexOf('--output-format') + 1]).toBe('stream-json');
-    expect(args[args.indexOf('--model') + 1]).toBe('gemini-3.8-flash-high');
+    expect(args[args.indexOf('--model') + 1]).toBe('gemini-helium-high');
   });
   it('collects the first image saved for its own conversation; other tools or a second delegation stop the run', async () => {
     const { root, input } = await fixture('antigravity'); const conversation = randomUUID();
     const brain = path.join(root, '.gemini', 'antigravity-cli', 'brain', conversation);
     await mkdir(brain, { recursive: true }); await writeFile(path.join(brain, 'task.md'), 'not an image');
-    const result = await executeAntigravityImage(input, await fakeCli(root, [init(conversation), tool(1, 'invoke_subagent')],
+    const result = await executeAntigravityImage(input, await fakeCli(root, [init(conversation), subagent(1)],
       { file: path.join(brain, 'orange_cat_1.jpg'), bytes: jpg() }));
     expect(result).toMatchObject({ executionOutcome: 'stopped_after_image', metadata: { mimeType: 'image/jpeg', width: 4, height: 4 }, warnings: [] });
     // A paid image in another ratio is kept, with a warning; the CLI does not enforce the requested 1:1.
@@ -105,7 +108,8 @@ describe('bounded Antigravity image generation', () => {
     expect((await executeAntigravityImage(input, await fakeCli(root, [init(wide), tool(1, 'invoke_subagent')],
       { file: path.join(root, '.gemini', 'antigravity-cli', 'brain', wide, 'w.jpg'), bytes: wideBytes }))).warnings).toEqual(['ratio_differs_from_request']);
     for (const lines of [[init(randomUUID()), tool(1, 'run_command')], [init(randomUUID()), tool(1, 'invoke_subagent'), tool(2, 'invoke_subagent')],
-      [init(randomUUID()), tool(1, 'generate_image'), tool(2, 'invoke_subagent')]]) {
+      [init(randomUUID()), tool(1, 'generate_image'), tool(2, 'invoke_subagent')], [init(randomUUID()), subagent(1), subagent(2)],
+      [init(randomUUID()), subagent(1), tool(2, 'generate_image')], [init(randomUUID()), subagent(1, 2)]]) {
       await expect(executeAntigravityImage(input, await fakeCli(root, lines))).rejects.toThrow('image_tool_limit');
     }
     await expect(executeAntigravityImage(input, await fakeCli(root, [init('../../etc')]))).rejects.toThrow('invalid_image_source');

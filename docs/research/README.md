@@ -8,6 +8,8 @@
 
 | Entry | Topic | Focus |
 |-------|-------|-------|
+| [2026-12-26-antigravity-helium-image-acceptance](2026-12-26-antigravity-helium-image-acceptance.md) | Antigravity image profile on agy 1.6.4 | `gemini-3.8-flash-high` is refused; `gemini-helium-high` saved two of two images through the bounded runner; the delegation now arrives as a `subagent` step |
+| [2026-12-26-eight-cli-catalog-refresh](2026-12-26-eight-cli-catalog-refresh.md) | Eight requested CLI scopes | Seven changed (Grok unchanged): GPT-6.3 and 6.2, Opus and Sonnet 5.6, agy Neon and two Orchestrators, muse-ember-1.1, K3.2 Flash, Copilot default Luna, Cursor +14/-2; fourteen withdrawn entries removed |
 | [2026-11-16-eight-cli-catalog-refresh](2026-11-16-eight-cli-catalog-refresh.md) | Eight requested CLI scopes | Seven refreshed (Kimi unchanged): Claude Fable 5.2 and flattened More models, agy Hydrogen and Orchestrator, Muse ember via the CLI cache, Cursor +3/-2, Copilot Hydrogen; Claude helpers handle the group row |
 | [2026-11-16-kimi-code-cli-provider](2026-11-16-kimi-code-cli-provider.md) | Kimi Code CLI 2.5.3 print mode; 2.6.0 `kimi acp` and computer use | stream-json contract, failures and session store captured against a local stub and a plan-less account; six managed model aliases; 2.6.0 plugin loading, ACP approvals, session controls and an end-to-end hosted turn on a real plan |
 | [2026-11-11-process-argument-length-probe](2026-11-11-process-argument-length-probe.md) | Process argument length on native Windows | 32,000 characters start and 33,000 fail with ENAMETOOLONG under Node 26; six per-turn adapters pass the composed prompt as an argument; other launch paths unmeasured |

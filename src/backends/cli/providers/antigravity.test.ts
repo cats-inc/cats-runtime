@@ -164,6 +164,22 @@ describe('AntigravityProvider stream parsing', () => {
     expect(done[1].isError).toBeUndefined();
   });
 
+  it('reports the 1.6.4 subagent step type as the invoke_subagent tool call it is', () => {
+    const instance = provider();
+    const step = (state: string, subagent: Record<string, unknown>) => instance.parseStreamLine(JSON.stringify({
+      event: 'step_update',
+      step_update: { step_index: 2, state, step_type: 'subagent', tool_name: 'invoke_subagent', subagent_info: { subagents: [subagent] } },
+    })) as Array<Record<string, unknown>>;
+
+    const active = step('ACTIVE', { type_name: 'image-generator', role: 'Image Generator' });
+    expect(active.map((event) => event.type)).toEqual(['progress', 'tool_use']);
+    expect(active[1]).toMatchObject({ toolName: 'invoke_subagent', toolId: '2',
+      toolArgs: { subagents: [{ type_name: 'image-generator' }] } });
+    const done = step('DONE', { type_name: 'image-generator', conversation_id: 'conversation-fixture' });
+    expect(done.map((event) => event.type)).toEqual(['progress', 'tool_result']);
+    expect(done[1]).toMatchObject({ toolName: 'invoke_subagent', toolId: '2' });
+  });
+
   it('recovers the denial message from a failed tool step', () => {
     const [, result] = parse(JSON.stringify({
       event: 'step_update',

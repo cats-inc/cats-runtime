@@ -22,7 +22,7 @@ export function supportsAntigravityImage(target: ProviderInstanceConfig) {
 }
 
 /**
- * agy 1.4 has no per-invocation tool allowlist or media-call limit; print mode needs skipped permissions to run
+ * agy (through 1.6.4) has no per-invocation tool allowlist or media-call limit; print mode needs skipped permissions to run
  * any tool. The bound is the runner's: terminal restrictions on, one delegation, and the process ends once the
  * first image is saved in this conversation's own folder.
  */
@@ -95,7 +95,10 @@ export async function executeAntigravityImage(input: ImageExecution, spawnProces
       if (event.type === 'tool_use') {
         if (!ALLOWED_TOOLS.has(event.toolName ?? '')) { stop('image_tool_limit'); return; }
         // One delegation or one direct image call in all; the child's own calls never reach this stream.
-        if (++imageCalls > 1) { stop('image_tool_limit'); return; }
+        // From agy 1.6.4 one invoke_subagent names its children, and it can name several.
+        const children = event.toolArgs?.subagents;
+        imageCalls += Array.isArray(children) ? Math.max(1, children.length) : 1;
+        if (imageCalls > 1) { stop('image_tool_limit'); return; }
       }
       if (event.type === 'tool_result' && event.isError) errorText += (event.text ?? '').slice(0, 16000);
       if (event.type === 'result') completed = true;

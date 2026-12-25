@@ -516,4 +516,22 @@ describe('repository-maintenance skill sync', () => {
 
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
   });
+
+  it('runs the Claude model catalog projection behavior suite', () => {
+    const result = spawnSync(process.execPath, [
+      '--test',
+      join(
+        REPO_ROOT,
+        'skills',
+        'maintain-provider-model-catalogs',
+        'tests',
+        'project-claude-model-catalog.node-test.mjs',
+      ),
+    ], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    });
+
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+  });
 });

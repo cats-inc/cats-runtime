@@ -29,6 +29,14 @@ as permanent CLI contracts:
 - The [catalog probe](../catalog-probe.md) compares labels, efforts and effort defaults, not
   context. Compare each evidence row's `contextWindow` with the catalog limit on every refresh:
   0.163.0 raised gpt-6.1-sol from 272000 to 500000 while the probe reported the scope clean.
+- 0.180.0 writes picker labels with a space (`GPT-6.1 Sol`) and `codex debug models` with a hyphen
+  (`GPT-6.1-Sol`), except GPT-6.1 Terra, which has a space in both. The catalog keeps the picker's spelling and lists the other in `source_names`;
+  the probe ignores only that separator for Codex, so a real relabel is still reported.
+- 0.180.0 also shows at most eight model rows and scrolls. Count the rows from
+  `visibility=list`, not from the first screen; the capture helper scrolls and saves both ends.
+- GPT-6.3 Astra's `Persistent` level sits on the main reasoning menu, before `More reasoning…`,
+  while `codex debug models` prints `persistent` last. The catalog follows the menu, and the order
+  difference is acknowledged with the exact observed list.
 - `More reasoning…` is navigation, not an effort token. Inspect it per model. A retiring-model
   notice used `enter/esc confirm` and `ctrl+c quit`; Escape is only safe where the observed footer
   says back/cancel. Stop on an unexpected notice rather than continuing a menu key sequence.

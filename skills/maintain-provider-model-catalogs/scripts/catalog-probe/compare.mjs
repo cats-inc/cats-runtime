@@ -186,6 +186,7 @@ export function compareScope(source, scope, { basis = null } = {}) {
       })),
       wires: wireIds(model).map((id) => ({ id, listed: null })),
       observed: null,
+      labelDiffers: false,
       findings: [],
       status: 'unverified',
     })),
@@ -268,6 +269,7 @@ export function compareScope(source, scope, { basis = null } = {}) {
         effortDefault: primary.effortDefault ?? null,
         ...(primary.evidence ? { evidence: primary.evidence } : {}),
       };
+      entry.labelDiffers = labelDiffers(primary.label, model.label, coverage);
     }
     if (primary && !primary.hidden) compareFields(model, primary, scope, coverage, provider, (finding) => add(inconclusive(finding)));
     entry.findings = findings.slice(before).map((_, offset) => before + offset);
@@ -316,8 +318,15 @@ export function compareScope(source, scope, { basis = null } = {}) {
   return done();
 }
 
+/** `label: 'ignore-separators'` is for a source that writes a hyphen where its picker writes a space. */
+function labelDiffers(observed, catalog, coverage) {
+  if (!coverage.label || typeof observed !== 'string' || observed === catalog) return false;
+  const plain = (label) => String(label).replace(/[- ]+/g, ' ');
+  return coverage.label !== 'ignore-separators' || plain(observed) !== plain(catalog);
+}
+
 function compareFields(model, row, scope, coverage, provider, add) {
-  if (coverage.label && typeof row.label === 'string' && row.label !== model.label) {
+  if (labelDiffers(row.label, model.label, coverage)) {
     add({
       kind: 'field-drift', audience: 'agent', subject: model.id, field: 'label', catalog: model.label, observed: row.label,
       message: `Entry "${model.id}" is labelled "${model.label}"; the source shows "${row.label}".`,
@@ -334,7 +343,9 @@ function compareFields(model, row, scope, coverage, provider, add) {
       message: `Entry "${model.id}" offers [${catalogValues.join(', ')}]; the source lists [${observedValues.join(', ')}].`,
       nextAction: `Reuse the authoritative snapshot effort values for "${model.label}"; capture only missing display labels or conflicting evidence.`,
     });
-    return;
+    // A list that differs only in order still has a comparable default; an acknowledged order must
+    // not hide a default that moves later.
+    if (!isDeepStrictEqual([...catalogValues].sort(), [...observedValues].sort())) return;
   }
   if (coverage.effortDefault && control && observedValues.length > 0) {
     const catalogDefault = control.default ?? null;
@@ -364,7 +375,17 @@ function compareWithoutEnumeration(source, scope, add) {
     });
   }
   const unreadable = (source.signals ?? []).find((signal) => signal.kind === 'changelog-unreadable');
-  if (unreadable) add({ kind: 'signal-unreadable', audience: 'info', subject: 'changelog', message: unreadable.message });
+  // Without release notes a version change is unexplained, so the scope must not look clean. A
+  // denied read never reaches this point: compareScope makes the source unavailable first.
+  if (unreadable) {
+    add({
+      kind: 'signal-unreadable',
+      audience: changed ? 'agent' : 'info',
+      subject: 'changelog',
+      message: unreadable.message,
+      nextAction: changed ? `Fix the release-notes reader, or run an agent-operated ${source.provider} /model capture.` : undefined,
+    });
+  }
   add({
     kind: 'no-automatic-source',
     audience: 'info',

@@ -68,7 +68,10 @@ Assert-WindowsUiFocus $target
 # separators use \s rather than a literal space. A scrolled list marks its edge rows with
 # U+2191/U+2193 in the same column and counts out-of-view rows as "U+2026 +N models".
 $heading = 'Select model'
-$footerPattern = '(?m)^[ \t]*Enter to set as default\b[^\r\n]*Esc to cancel'
+# Through 2.1.325 the footers start with Enter ("Enter to set as default", "Enter to expand"); by
+# 2.1.358 they start with a navigation hint and are lowercase ("enter to save", "enter to expand").
+$footerLead = '(?im)^[ \t]*(?:\u2191/\u2193 to navigate\b[^\r\n]*?)?'
+$footerPattern = $footerLead + 'Enter to (?:set as default|save)\b[^\r\n]*Esc to cancel'
 $rowPattern = '(?m)^[ \t]*(?:[\u276F\u2191\u2193]\s)?(?<index>\d+)\.\s(?<rest>[^\r\n]+)'
 $hiddenPattern = '^\u2026\s\+(?<count>\d+)\s+models?$'
 $highlightPattern = '(?m)^[ \t]*\u276F\s(?<index>\d+)\.\s'
@@ -77,7 +80,9 @@ $highlightPattern = '(?m)^[ \t]*\u276F\s(?<index>\d+)\.\s'
 # effort line and its footer reads "Enter to expand" or "Enter to collapse" instead.
 $groupLinePattern = '^(?:[\u276F\u2191\u2193]\s)?[\u25B8\u25BE]\s+\S[^\r\n]*$'
 $groupHighlightPattern = '(?m)^[ \t]*\u276F\s[\u25B8\u25BE]\s+\S'
-$groupFooterPattern = '(?m)^[ \t]*Enter to (?<action>expand|collapse)\b[^\r\n]*Esc to cancel'
+$groupFooterPattern = $footerLead + 'Enter to (?<action>expand|collapse)\b[^\r\n]*Esc to cancel'
+# A picker-wide fast-mode hint can sit between the effort line and the footer; it is not effort detail.
+$hintPattern = '^Use /fast\b'
 $effortPattern = '^(?<glyph>\S)\s+(?<level>.+?) effort(?<default> \(default\))?\s+\u2190/\u2192 to adjust$'
 $unsupportedPattern = '^(?<glyph>\S)\s+Effort not supported\b.*$'
 $captureCount = 0
@@ -129,7 +134,7 @@ function Read-Picker([string]$Text) {
             IsDefault = $false; Adjustable = $false; Unsupported = $false
         }
     }
-    $lines = @($allLines | Where-Object { $_ -notmatch $hiddenPattern })
+    $lines = @($allLines | Where-Object { $_ -notmatch $hiddenPattern -and $_ -notmatch $hintPattern })
     if ($lines.Count -eq 0) { throw 'No effort line is visible for the highlighted row.' }
     $effort = [regex]::Match($lines[0], $effortPattern)
     $unsupported = [regex]::Match($lines[0], $unsupportedPattern)

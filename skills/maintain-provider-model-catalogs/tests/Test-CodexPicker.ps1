@@ -24,10 +24,19 @@ function Get-WindowsUiText($Target) {
     if ($script:menu -eq 'models') {
         $a = if ($script:model -eq 1) {$arrow} else {' '}
         $b = if ($script:model -eq 2) {$arrow} else {' '}
+        if ($global:simulateCutTop -and $script:model -eq 1) { return "Select Model and Effort`n$([char]0x2191)`n$a 1. Example Alpha (default)  First model`n$b 2. Example Beta  Second model`n$([char]0x2193)`nenter select $([char]0xb7) esc back" }
+        $second = if ($global:simulateRowChange -and $script:model -eq 3) { 'Example Other' } else { 'Example Beta' }
+        # 0.180.0 scrolling list: two of three rows visible, a lone arrow for the hidden one.
+        if ($global:simulateScroll -and $script:model -eq 3) {
+            return "Select Model and Effort`n$([char]0x2191)`n  2. $second  Second model`n$arrow 3. Example Gamma  Third model`nenter select $([char]0xb7) esc back"
+        }
+        if ($global:simulateScroll) {
+            return "Select Model and Effort`n$a 1. Example Alpha (default)  First model`n$b 2. Example Beta  Second model`n$([char]0x2193)`nenter select $([char]0xb7) esc back"
+        }
         return "Select Model and Effort`n$a 1. Example Alpha (default)  First model`n$b 2. Example Beta  Second model`nenter select $([char]0xb7) esc back"
     }
     if ($script:menu -eq 'advanced') { return "Advanced Reasoning`n$arrow 1. Max  Advanced level`nenter default $([char]0xb7) esc back" }
-    $name = if ($script:model -eq 1) {'Example Alpha'} else {'Example Beta'}
+    $name = @('Example Alpha', 'Example Beta', 'Example Gamma')[$script:model - 1]
     $a = if ($script:level -eq 1) {$arrow} else {' '}
     $b = if ($script:level -eq 2) {$arrow} else {' '}
     $rows = "$a 1. Low (default)  Fast"
@@ -74,6 +83,46 @@ try {
         }
         Write-Output "PASS $mode traversal without confirming an effort"
     }
+    $global:simulateScroll = $true
+    $output = Join-Path $scratch 'scroll'
+    $null = New-Item -ItemType Directory -Path $output
+    $result = & $subject -UiHelperPath $mock -WindowTitle 'Fixture' -OutputDirectory $output `
+        -ConfigPath 'simulated-config' -ExpectedModelCount 3 | ConvertFrom-Json
+    if (($result.CapturedModels.Label -join ',') -ne 'Example Alpha,Example Beta,Example Gamma' -or
+        -not (Test-Path (Join-Path $output 'models-top.txt')) -or -not (Test-Path (Join-Path $output 'models-bottom.txt'))) {
+        throw 'A scrolling list was not captured in full'
+    }
+    # The opened list, both list ends, three effort menus and one advanced menu.
+    if ($result.Screenshots -ne 7) { throw "KeyScreens saved $($result.Screenshots) images of a scrolling list instead of 7" }
+    foreach ($guard in @(@('simulateRowChange', 'changed while the list scrolled'), @('simulateCutTop', 'not the top of the list'))) {
+        Set-Variable -Name $guard[0] -Scope Global -Value $true
+        $output = Join-Path $scratch $guard[0]
+        $null = New-Item -ItemType Directory -Path $output
+        $failed = $false
+        try {
+            $null = & $subject -UiHelperPath $mock -WindowTitle 'Fixture' -OutputDirectory $output `
+                -ConfigPath 'simulated-config' -ExpectedModelCount 3 -Screenshots None -WarningAction SilentlyContinue
+        } catch {
+            if ($_.Exception.Message -notmatch $guard[1]) {throw}
+            $failed = $true
+        }
+        Set-Variable -Name $guard[0] -Scope Global -Value $false
+        if (-not $failed) {throw "$($guard[0]) was not refused"}
+    }
+    $output = Join-Path $scratch 'scroll-short'
+    $null = New-Item -ItemType Directory -Path $output
+    $failed = $false
+    try {
+        $null = & $subject -UiHelperPath $mock -WindowTitle 'Fixture' -OutputDirectory $output `
+            -ConfigPath 'simulated-config' -ExpectedModelCount 2 -Screenshots None -WarningAction SilentlyContinue
+    } catch {
+        if ($_.Exception.Message -notmatch 'differs from expected coverage') {throw}
+        $failed = $true
+    }
+    if (-not $failed) {throw 'Rows below the expected count were not noticed'}
+    $global:simulateScroll = $false
+    Write-Output 'PASS a scrolling list is captured in full and an extra hidden row is refused'
+
     $global:simulateFinalChange = $true
     $output = Join-Path $scratch 'final-change'
     $null = New-Item -ItemType Directory -Path $output
@@ -99,7 +148,7 @@ try {
     if (-not $failed) {throw 'Existing evidence was not protected'}
     Write-Output 'PASS refuses to overwrite previous capture evidence'
 } finally {
-    Remove-Variable -Name simulateFinalChange -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name simulateFinalChange, simulateScroll, simulateRowChange, simulateCutTop -Scope Global -ErrorAction SilentlyContinue
     $resolved = [IO.Path]::GetFullPath($scratch)
     if (-not $resolved.StartsWith($scratchRoot + [IO.Path]::DirectorySeparatorChar) -or
         (Split-Path -Leaf $resolved) -notlike 'codex-capture-test-*') {throw 'Unsafe fixture cleanup path'}

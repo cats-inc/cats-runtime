@@ -94,6 +94,29 @@ test('reads a double-quoted literal, as builds from 2.1.300 embed it', () => wit
   ]);
 }));
 
+test('falls back to the changelog Claude Code caches when the build embeds none', () => withScratch((root) => {
+  const binaryPath = join(root, 'no-notes.bin');
+  writeFileSync(binaryPath, Buffer.from("var a='## later';"));
+  const cachePath = join(root, 'changelog.md');
+  assert.throws(() => readClaudeChangelog({ binaryPath, cachePath }), /no cached changelog/);
+  writeFileSync(cachePath, '# Changelog\n\n## 9.9.9\n\n- Added Example Model 10\n- Fixed a crash\n\n## 9.9.8\n\n- Older entry\n');
+  const result = readClaudeChangelog({ binaryPath, cachePath, since: '9.9.8', grep: 'model' });
+  assert.equal(result.source, 'cache');
+  assert.equal(result.newestEmbeddedVersion, '9.9.9');
+  assert.deepEqual(result.sections, [{ version: '9.9.9', entries: ['Added Example Model 10'] }]);
+  // A cache that stops at the catalog's version must not read as "nothing changed".
+  assert.throws(() => readClaudeChangelog({ binaryPath, cachePath, since: '9.9.9' }), /cached changelog ends at 9\.9\.9/);
+  // Only the installed version and older count, and a cache behind the build says so.
+  const older = readClaudeChangelog({ binaryPath, cachePath, since: '9.9.7', installed: '9.9.8' });
+  assert.deepEqual([older.sections.map((section) => section.version), older.endsBeforeInstalled], [['9.9.8'], false]);
+  assert.equal(readClaudeChangelog({ binaryPath, cachePath, since: '9.9.8', installed: '9.9.12' }).endsBeforeInstalled, true);
+  // 9.9.7 has no section, but the cache reaches past it: nothing to report, and no lag.
+  const skipped = readClaudeChangelog({ binaryPath, cachePath, since: '9.9.6', installed: '9.9.7' });
+  assert.deepEqual([skipped.sections, skipped.endsBeforeInstalled], [[], false]);
+  // An embedded literal still wins over the cache.
+  assert.equal(readClaudeChangelog({ binaryPath: writeFakeBinary(root), cachePath }).source, 'embedded');
+}));
+
 test('the command line prints JSON and rejects a binary without notes', () => withScratch((root) => {
   const ok = spawnSync(process.execPath, [SCRIPT, '--binary', writeFakeBinary(root), '--since', '9.9.2'], { encoding: 'utf8' });
   assert.equal(ok.status, 0, ok.stderr);

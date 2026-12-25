@@ -19,6 +19,7 @@ import { AuggieProvider } from '../src/backends/cli/providers/auggie.js';
 import { CopilotProvider } from '../src/backends/cli/providers/copilot.js';
 import { AntigravityProvider } from '../src/backends/cli/providers/antigravity.js';
 import { ClaudeProvider } from '../src/backends/cli/providers/claude.js';
+import { CodexProvider } from '../src/backends/cli/providers/codex.js';
 import { MuseProvider } from '../src/backends/cli/providers/muse.js';
 import { detectKimiSignInRegion } from '../src/backends/cli/kimi/catalogBasis.js';
 import { createCatalogBasisDetector, findDetectedBasisIndex } from '../src/core/models/catalogBasisDetection.js';
@@ -68,12 +69,12 @@ describe('factory and executable catalog projections', () => {
     expect(high('grok-4.6')).toMatchObject({ description: expect.stringContaining('Higher implementation') });
     expect(high('grok-4.5')).toMatchObject({ description: expect.stringContaining('Highest implementation') });
     const muse = knowledge(snapshot.document.catalogs.find(s => s.provider === 'muse')!);
-    expect(muse.catalog.entries.map(e => e.controls?.[0].values?.length)).toEqual([6, 6, 6, 5]);
+    expect(muse.catalog.entries.map(e => e.controls?.[0].values?.length)).toEqual([6, 6, 6, 6, 5]);
     expect(muse.catalog.entries.every(e => !e.default && !e.controlDefaults)).toBe(true);
     expect(muse.catalog.controls.flatMap(c => c.values ?? []).every(v => typeof v !== 'object' || !v.label.includes('(default)'))).toBe(true);
   });
 
-  it('sends the 2026-11-16 Antigravity, Claude and Muse additions as their exact model and effort', () => {
+  it('sends the 2026-12-26 Antigravity, Claude, Codex and Muse rows as their exact model and effort', () => {
     const full = (provider: string) => knowledge(snapshot.document.catalogs.find(s =>
       s.provider === provider && s.backend === 'cli' && s.selection_mode === 'full')!);
     const select = (provider: string, entryId: string, controls?: Record<string, string>) =>
@@ -88,19 +89,36 @@ describe('factory and executable catalog projections', () => {
         modelControls: selected.resolution.controls }));
     };
     expect(agy('gemini-4-hydrogen-low')[1]).toBe('gemini-4-hydrogen-low');
-    expect(agy('gemini-4-hydrogen-low', { 'antigravity.effort': 'xhigh' })[1]).toBe('gemini-4-hydrogen-xhigh');
-    expect(agy('gemini-pro-orchestrator-g1-pro')[1]).toBe('gemini-pro-orchestrator-g1-pro');
+    expect(agy('gemini-4-neon-low', { 'antigravity.effort': 'xhigh' })[1]).toBe('gemini-4-neon-xhigh');
+    expect(agy('gemini-4-carbon-low', { 'antigravity.effort': 'high' })[1]).toBe('gemini-4-carbon-high');
+    expect(agy('gemini-helium-low', { 'antigravity.effort': 'medium' })[1]).toBe('gemini-helium-medium');
+    expect(agy('gemini-pro-orchestrator-neon')[1]).toBe('gemini-pro-orchestrator-neon');
+    expect(agy('gemini-pro-orchestrator')[1]).toBe('gemini-pro-orchestrator');
+    expect(() => agy('gemini-pro-orchestrator-g1-pro')).toThrow();
 
     const fable = select('claude', 'claude-fable-5-2');
     expect(tail(new ClaudeProvider().buildSpawnArgs({ cwd: '/tmp', model: fable.execution.model,
       modelControls: fable.resolution.controls })).slice(0, 4)).toEqual(['--model', 'claude-fable-5-2', '--effort', 'medium']);
     expect(select('claude', 'fable').execution.model).toBe('claude-fable-5-1');
+    // The aliases moved to 5.6 in Claude Code 2.1.354; the 5.5 models run under their full ids.
+    const claude = full('claude').catalog.entries;
+    expect(['opus', 'sonnet', 'claude-opus-5-5', 'claude-sonnet-5-5'].map(id =>
+      [claude.find(e => e.id === id)?.label, select('claude', id).execution.model])).toEqual([
+      ['Opus 5.6', 'opus'], ['Sonnet 5.6', 'sonnet'], ['Opus 5.5', 'claude-opus-5-5'], ['Sonnet 5.5', 'claude-sonnet-5-5'],
+    ]);
+    expect(claude.filter(e => e.default).map(e => e.id)).toEqual(['opus']);
+    expect(claude.some(e => e.id === 'claude-sonnet-4-6')).toBe(false);
 
-    const ember = select('muse', 'muse-ember-1.0', { 'muse.reasoning_effort': 'max' });
+    const astra = select('codex', 'gpt-6.3-astra', { 'codex.reasoning_effort': 'persistent' });
+    expect(new CodexProvider().buildSpawnArgs({ cwd: '/tmp', model: astra.execution.model,
+      modelControls: astra.resolution.controls })).toEqual(expect.arrayContaining(['model="gpt-6.3-astra"', 'model_reasoning_effort="persistent"']));
+    expect(() => select('codex', 'gpt-6.2-astra', { 'codex.reasoning_effort': 'persistent' })).toThrow();
+
+    const ember = select('muse', 'muse-ember-1.1', { 'muse.reasoning_effort': 'max' });
     const muse = new MuseProvider();
     muse.prepareEphemeralTurn({ message: 'Say hi' });
     const museArgs = muse.buildSpawnArgs({ cwd: '/tmp', model: ember.execution.model, modelControls: ember.resolution.controls });
-    expect(museArgs.slice(museArgs.indexOf('--model'), museArgs.indexOf('--model') + 2)).toEqual(['--model', 'muse-ember-1.0']);
+    expect(museArgs.slice(museArgs.indexOf('--model'), museArgs.indexOf('--model') + 2)).toEqual(['--model', 'muse-ember-1.1']);
     expect(museArgs.slice(museArgs.indexOf('--reasoning-effort'), museArgs.indexOf('--reasoning-effort') + 2))
       .toEqual(['--reasoning-effort', 'max']);
   });
@@ -356,26 +374,30 @@ describe('factory and executable catalog projections', () => {
     expect(findDetectedBasisIndex(plans, null)).toBe(-1);
   });
 
-  it('lists the Copilot Pro picker with Terra as default and first-value effort, context and tier', () => {
+  it('lists the Copilot Pro picker with Luna as default and first-value effort, context and tier', () => {
     const copilot = knowledge(snapshot.document.catalogs.find(s => s.provider === 'copilot' && s.backend === 'cli')!);
     expect(copilot.catalog.entries).toHaveLength(16);
-    expect(copilot.catalog.entries.slice(0, 4).map(e => e.id)).toEqual(['auto', 'gpt-5.6-terra', 'grok-4.7', 'mai-code-1.1-flash']);
-    expect(copilot.catalog.entries.filter(e => e.default).map(e => e.id)).toEqual(['gpt-5.6-terra']);
+    expect(copilot.catalog.entries.slice(0, 4).map(e => e.id)).toEqual(['auto', 'mai-code-2', 'mai-code-2-flash', 'gpt-5.6-luna']);
+    expect(copilot.catalog.entries.filter(e => e.default).map(e => e.id)).toEqual(['gpt-5.6-luna']);
     // Plan-unavailable picker rows (Pro+ only) are omitted.
     expect(copilot.catalog.entries.some(e => /opus|fable|astra|sol|^gpt-5\.5$/.test(e.id))).toBe(false);
     const withContext = copilot.catalog.entries.filter(e => e.controls?.some(c => c.key === 'copilot.context'));
-    expect(withContext).toHaveLength(10);
+    expect(withContext).toHaveLength(8);
     const spawn = (entryId: string, controls?: Record<string, string>) => {
       const selected = resolveProviderSelection(copilot, { entryId, entryMode: 'explicit', ...(controls ? { controls } : {}) });
       const args = new CopilotProvider().buildSpawnArgs({ cwd: '/tmp',
         model: selected.execution.model, modelControls: selected.resolution.controls });
       return args.slice(args.indexOf('--model'));
     };
-    expect(spawn('gpt-5.6-terra')).toEqual(['--model', 'gpt-5.6-terra', '--effort', 'none', '--context', 'default']);
-    expect(spawn('gemini-3.8-flash')).toEqual(['--model', 'gemini-3.8-flash', '--effort', 'low', '--context', 'default']);
-    // One Context figure (983K) means no context control.
-    expect(spawn('gemini-4-hydrogen', { 'copilot.reasoning_effort': 'high' }))
-      .toEqual(['--model', 'gemini-4-hydrogen', '--effort', 'high']);
+    expect(spawn('gpt-5.6-luna')).toEqual(['--model', 'gpt-5.6-luna', '--effort', 'none', '--context', 'default']);
+    // One Context figure means no context control.
+    expect(spawn('gemini-4-hydrogen', { 'copilot.reasoning_effort': 'xhigh' }))
+      .toEqual(['--model', 'gemini-4-hydrogen', '--effort', 'xhigh']);
+    expect(spawn('gemini-helium')).toEqual(['--model', 'gemini-helium', '--effort', 'minimal']);
+    expect(spawn('mai-code-2')).toEqual(['--model', 'mai-code-2', '--effort', 'low']);
+    expect(spawn('kimi-k3.1-pro')).toEqual(['--model', 'kimi-k3.1-pro', '--effort', 'low']);
+    expect(spawn('claude-sonnet-5.6', { 'copilot.reasoning_effort': 'max', 'copilot.context': 'long_context' }))
+      .toEqual(['--model', 'claude-sonnet-5.6', '--effort', 'max', '--context', 'long_context']);
     expect(spawn('grok-4.7', { 'copilot.reasoning_effort': 'xhigh', 'copilot.context': 'long_context' }))
       .toEqual(['--model', 'grok-4.7', '--effort', 'xhigh', '--context', 'long_context']);
     expect(spawn('claude-sonnet-5.5', { 'copilot.reasoning_effort': 'max', 'copilot.context': 'long_context' }))
@@ -388,6 +410,9 @@ describe('factory and executable catalog projections', () => {
       .toEqual(['--model', 'claude-haiku-5.5', '--effort', 'max', '--context', 'long_context']);
     // Rows the plan no longer includes (2026-10-03) are gone from the catalog.
     expect(copilot.catalog.entries.some(e => ['gemini-3.6-flash', 'gemini-3.5-flash', 'kimi-k2.7-code'].includes(e.id))).toBe(false);
+    // 1.0.129: gone from the picker, outside the plan, or disabled by the organization's policy (MAI Code 2.1).
+    expect(copilot.catalog.entries.some(e => ['gpt-5.6-terra', 'grok-4.6', 'gemini-3.8-flash', 'mai-code-1.1-flash',
+      'kimi-k3', 'mai-code-2.1'].includes(e.id))).toBe(false);
     expect(() => spawn('gpt-5.4-mini', { 'copilot.context': 'long_context' })).toThrow();
   });
 

@@ -92,6 +92,10 @@ It never confirms a final effort. Its hash baseline starts when the helper runs;
 prelaunch hash is required to claim startup preservation. Success means capture finished and that
 config stayed unchanged, not that completeness, redaction or catalog correctness is automatic.
 
+From 0.180.0 the model list shows eight rows and scrolls. The helper reads each row while it is
+highlighted, so `-ExpectedModelCount` is the whole list, and `KeyScreens` saves `models-top` and
+`models-bottom` when the list does not fit.
+
 Exercise traversal, final hash failure and capture policies without launching a CLI:
 
 ```powershell
@@ -130,7 +134,8 @@ and `Order`.
 
 From 2.1.319 an unnumbered `More models` group row holds the older models. Expand it before the
 helper starts: highlight it, check that the footer reads `Enter to expand`, send that one Enter and
-move back to a numbered row. The helper then steps over the expanded row in the direction it is
+move back to a numbered row. Claude Code 2.1.358 writes its footers in lowercase with the navigation
+hint first; both Claude helpers accept either form. The helper then steps over the expanded row in the direction it is
 moving; it never sends Enter, so a collapsed group stops the count check. Count the numbered rows
 of the expanded list for `-ExpectedModelCount`.
 
@@ -301,6 +306,11 @@ powershell.exe -NoProfile -File skills/maintain-provider-model-catalogs/scripts/
   read waits until the pane names the highlighted row (or differs from the previous row's pane),
   and a pane that never catches up is reported in `PaneUnmatched` instead of being attributed.
 - Two Context figures are recorded as the Tab context toggle; the helper never sends Tab.
+- From 1.0.129 a row can carry marks, recorded apart from its label: `Retiring` (the planned date is
+  only in the step text), `Warning`, `Discount`, and `UnavailableReason`, which separates a row
+  outside the plan from one the organization's policy disables. A policy-disabled row can still be in
+  `models.list`. An unavailable pane does not name its row, so `PaneRepeated` lists each one equal to
+  the row before it; confirm a reason that matters on the screen.
 - `-CycleOptions` then presses Left on each row with arrows until the value stops changing or
   repeats, restores the arrival value, does the same with Right and restores again. `options.json`
   keeps both sequences; a row that ends at both edges is `linear` with its full `Order`, and the

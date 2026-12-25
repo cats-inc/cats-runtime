@@ -28,6 +28,13 @@ the agent to collect the picker; follow [picker intake](../paste-intake.md) for 
 - The Auto row's arrows set the routing profile (Tier). Its key graph is irregular (1.0.88: Right
   from Balance alternated Intelligence and Fast), so record the observed sequences and take the
   value order from the detail pane and `--help`.
+- 1.0.129 marks a discounted row with `*` and a row with a planned deprecation date with
+  `! Retiring`; the helper strips both from the label and records `Discount` and `Retiring`.
+- A row can be unavailable for two reasons, recorded as `UnavailableReason`: the plan leaves it out,
+  or "This model is disabled by your organization's policy", which the account owner can change in
+  GitHub's Copilot settings. `models.list` may still return a policy-disabled row (1.0.129: MAI Code
+  2.1), so a machine row alone does not make it selectable. An unavailable row's footer has no
+  `enter to select`.
 - Rows under "Unavailable models" show "Your plan doesn't include this model" in the detail pane.
   Omit them when the operator scopes the catalog to their plan, list them in notes, and record the
   plan as the scope's `basis.plan` (for example `Copilot Pro`).

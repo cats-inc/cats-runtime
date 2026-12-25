@@ -50,6 +50,9 @@ Assert-WindowsUiFocus $target
 $modelHeading = '(?m)^[ \t]*Select Model and Effort[ \t]*\r?$'
 $rowPattern = '(?m)^[ \t]*(?:\u203a[ \t]*)?(?<index>\d+)\.[ \t]+(?<rest>[^\r\n]+)'
 $highlightPattern = '(?m)^[ \t]*\u203a[ \t]+(?<index>\d+)\.'
+# From 0.180.0 the list shows eight rows and scrolls; an arrow alone on a line marks hidden rows.
+$abovePattern = '(?m)^[ \t]*\u2191[ \t]*\r?$'
+$belowPattern = '(?m)^[ \t]*\u2193[ \t]*\r?$'
 $captureCount = 0
 $imageCount = 0
 $captured = @()
@@ -88,13 +91,34 @@ function Move-Picker([int]$Destination, [string]$Heading) {
     throw 'Picker navigation exceeded its bound.'
 }
 
+# Walks a scrolling list from its first to its last row and returns every row once, in order.
+function Read-ScrollingRows {
+    $seen = [ordered]@{}
+    for ($index = 1; $index -le $ExpectedModelCount; $index++) {
+        Move-Picker $index $modelHeading
+        $text = if ($index -eq 1) { Save-Picker 'models-top' $true } elseif ($index -eq $ExpectedModelCount) {
+            Save-Picker 'models-bottom' $true } else { Get-WindowsUiText $target }
+        if ($index -eq 1 -and $text -match $abovePattern) { throw 'The first model row is not the top of the list.' }
+        foreach ($row in [regex]::Matches($text, $rowPattern)) {
+            $key = $row.Groups['index'].Value
+            if (-not $seen.Contains($key)) { $seen[$key] = $row }
+            elseif ($seen[$key].Groups['rest'].Value.Trim() -cne $row.Groups['rest'].Value.Trim()) {
+                throw 'A model row changed while the list scrolled.'
+            }
+        }
+    }
+    if ($text -match $belowPattern) { throw 'Visible model count differs from expected coverage.' }
+    @($seen.Values)
+}
+
 try {
     $initial = Save-Picker 'models' $true
     if ($initial -notmatch $modelHeading) { throw 'Open and inspect /model before running capture.' }
-    $rows = [regex]::Matches($initial, $rowPattern)
-    if ($rows.Count -ne $ExpectedModelCount) { throw 'Visible model count differs from expected coverage.' }
     $initialSelection = [regex]::Matches($initial, $highlightPattern)
     if ($initialSelection.Count -ne 1) { throw 'Initial model highlight is ambiguous.' }
+    $scrolls = $initial -match $abovePattern -or $initial -match $belowPattern
+    $rows = @(if ($scrolls) { Read-ScrollingRows } else { [regex]::Matches($initial, $rowPattern) })
+    if ($rows.Count -ne $ExpectedModelCount) { throw 'Visible model count differs from expected coverage.' }
     for ($i=0; $i -lt $rows.Count; $i++) {
         if ([int]$rows[$i].Groups['index'].Value -ne $i + 1) { throw 'Visible model rows are incomplete or out of order.' }
     }
