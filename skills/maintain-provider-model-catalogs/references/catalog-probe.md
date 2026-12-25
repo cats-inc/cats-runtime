@@ -120,8 +120,8 @@ The retry is noted on the scope; only a second degraded answer asks you to sign 
 
 | Scope | Read | Membership | Compared fields | Guards |
 |---|---|---|---|---|
-| claude | release notes embedded in the newest `~/.local/share/claude/versions` binary | none | picker-related notes since `cli_version` | never launched |
-| codex | `codex debug models` | complete | label, efforts, effort default; `visibility=hide` rows are not picker rows | none needed so far |
+| claude | release notes embedded in the newest `~/.local/share/claude/versions` binary, else Claude Code's cached `changelog.md` up to that version; a cache that ends earlier is reported | none | picker-related notes since `cli_version` | never launched |
+| codex | `codex debug models` | complete | label (a hyphen equals a space), efforts, effort default; `visibility=hide` rows are not picker rows | none needed so far |
 | antigravity | `agy models` | complete | executable IDs, including every variant | none needed so far |
 | grok | `grok models` | complete | IDs; "not authenticated" makes the source degraded | none needed so far |
 | muse | `muse-bin-<version> serve --no-session-log`, MSP `model/list`; on a non-`providerCatalog` reply the CLI account cache `<museHome>/model-catalog/*.json` for the same provider and profile (`cli-account-cache`, hidden rows marked) | complete | IDs, efforts (`variants` or cache tiers); without a matching cache the reply is degraded | runs the versioned binary, never the self-updating launcher |
@@ -163,6 +163,7 @@ probed on. A scope without it is a tool error, not a default.
 | `hidden-in-source` | agent | An entry executes a row the source marks hidden. |
 | `field-drift` | agent | `label`, `efforts` or `effortDefault` differs on a field the source is authoritative for. |
 | `capture-needed` | agent | Claude release notes since `cli_version` mention picker changes. |
+| `signal-unreadable` | agent or note | The Claude release notes could not be read from the binary or its cached changelog. For the agent when the CLI version also changed, because nothing then says whether the picker moved; a denied read stays with the operator. |
 | `source-unavailable` | you or agent | Not installed, not signed in, timed out or permission denied needs host/operator action. Other parse, exit or launch failures need agent investigation. |
 | `source-degraded` | you | The source answered without the account catalog twice in a row. Its model findings become inconclusive notes. |
 | `upstream-only`, `hidden-upstream`, `version-changed`, `no-automatic-source` | note | Shortlist or superset extras, hidden rows, a newer CLI, an unverifiable scope. |
@@ -256,7 +257,8 @@ runs stay clean:
      Labels, options and descriptions the source does not supply need picker evidence, captured
      as the provider reference describes. Codex `debug models` supplies label, efforts and the
      effort default; a model `(default)` marker, picker descriptions and picker order are
-     picker-only. Then add the entry, or acknowledge why it stays out.
+     picker-only. So is the label's spelling since 0.180.0: `debug models` writes `GPT-6.1-Sol` where
+     the picker writes `GPT-6.1 Sol`, and the comparison will not flag a copied hyphen. Then add the entry, or acknowledge why it stays out.
    - **Absent or hidden:** check the picker. Removal needs the operator's confirmation. A
      source gap gets an acknowledgement.
    - **Field drift:** reuse the already captured field when the source is authoritative for it.

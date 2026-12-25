@@ -11,7 +11,8 @@ $null = New-Item -ItemType Directory -Path $scratch -Force
 $mock = Join-Path $scratch 'ui.ps1'
 @'
 # Simulated Copilot 1.0.88 /model picker with the real layout and synthetic model names. With
-# $global:mockCategory it adds the 1.0.91 Category column before Context.
+# $global:mockCategory it adds the 1.0.91 Category column before Context. With $global:mockMarks it
+# adds the 1.0.129 row marks, discount text, policy-disabled row and footer without "enter to select".
 $mP = [string][char]0x276F; $mL = [string][char]0x2190; $mR = [string][char]0x2192; $mCk = [string][char]0x2713
 $mDa = [string][char]0x2014; $mMd = [string][char]0x00B7; $mBar = [string][char]0x2503
 $mRule = ([string][char]0x2500) * 60
@@ -22,6 +23,14 @@ $models = @(
     @{ L = 'Example Plain'; G = 'Other models'; Cost = 'Low'; In = 100; Cat = 'Powerful' }
     @{ L = 'example-locked'; G = 'Unavailable models'; Locked = $true }
 )
+if ($global:mockMarks) {
+    # Combined marks: a discounted current row, a discounted default row and a retiring default row.
+    $models[0].L = 'Copilot Fusion'; $models[1].Star = $true; $models[1].Current = $true
+    $models[2].Star = $true; $models[3].Retiring = $true; $models[3].Default = $true
+    $models += @{ L = 'Example Warned'; G = 'Warned models'; Cost = 'Low'; In = 5; Warn = $true }
+    if ($global:mockLockedPair) { $models += @{ L = 'example-locked-2'; G = 'Unavailable models'; Locked = $true } }
+    $models += @{ L = 'Example Policy (Early)'; G = 'Unavailable models'; Locked = $true; Policy = $true }
+}
 # All simulator state lives in one global table so it cannot collide with capture-script variables.
 $global:mk = @{ Models = $models; Row = 0; PaneRow = 0; StaleReads = 0; Open = $true; Group = 'recommended' }
 if ($global:mockClosed) { $global:mk.Open = $false }
@@ -29,27 +38,34 @@ if ($global:mockGroup) { $global:mk.Group = $global:mockGroup }
 $global:mockKeys = @()
 function Get-MockPane([int]$Index) {
     $m = $global:mk.Models[$Index]
+    if ($m.Tier -and $global:mockMarks) { return @('   Copilot Fusion chooses models and workflows based on your task.', "   ! This tier is not available for the user's Copilot plan.") }
+    if ($m.Policy) { return @("   This model is disabled by your organization's policy.", '   Enable it in settings: https://example.invalid') }
     if ($m.Tier) { return @('   Auto routes based on your task, real-time system health, and model performance.', '   Optimize for') }
     if ($m.Locked) { return @("   Your plan doesn't include this model.", '   Upgrade your plan to use this model: https://example.invalid') }
-    return @("   $($m.L) $mMd $($m.Cost) cost", '     Credits Per 1M Tokens',
+    $discount = if ($m.Star) { " $([char]0x2022) 50% Discount" } else { '' }
+    return @("   $($m.L) $mMd $($m.Cost) cost$discount", '     Credits Per 1M Tokens',
         ('     Input                         ........................ {0}' -f $m.In),
         '     Output                         ...................... 500')
 }
 function Get-MockRow([int]$Index, [bool]$Focused) {
     $m = $global:mk.Models[$Index]; $label = $m.L
+    # The order the 1.0.129 bundle renders.
+    if ($m.Retiring) { $label += ' ! Retiring' }
+    if ($m.Warn) { $label += ' !' }
     if ($m.Default) { $label += ' (default)' }
-    if ($m.Tier) { $label += " $mCk" }
+    if ($m.Star) { $label += ' *' }
+    if ($m.Tier -or $m.Current) { $label += " $mCk" }
     $option = if ($m.Opts) { $m.Opts[$m.Opt] } else { $mDa }
     if ($Focused) {
         if ($m.Opts) { $option = "$mL $option $mR" }
-        if ($m.Tier) { return (" $mP {0,-27}{1}" -f $label, $option) }
+        if ($m.Tier) { return (" $mP {0,-36}{1}" -f $label, $option) }
         $ctx = if ($m.Ctx) { $m.Ctx } else { $mDa }
-        if ($global:mockCategory) { return (" $mP {0,-27}{1,-14}{2,-11}{3}" -f $label, $m.Cat, $ctx, $option) }
-        return (" $mP {0,-27}{1,-11}{2}" -f $label, $ctx, $option)
+        if ($global:mockCategory) { return (" $mP {0,-36}{1,-14}{2,-11}{3}" -f $label, $m.Cat, $ctx, $option) }
+        return (" $mP {0,-36}{1,-11}{2}" -f $label, $ctx, $option)
     }
     $ctx = if ($m.Ctx) { ($m.Ctx -split ' ')[0] } else { $mDa }
-    if ($global:mockCategory) { return ('   {0,-27}{1,-14}{2,-11}{3}' -f $label, $m.Cat, $ctx, $option) }
-    return ('   {0,-27}{1,-11}{2}' -f $label, $ctx, $option)
+    if ($global:mockCategory) { return ('   {0,-36}{1,-14}{2,-11}{3}' -f $label, $m.Cat, $ctx, $option) }
+    return ('   {0,-36}{1,-11}{2}' -f $label, $ctx, $option)
 }
 function Get-WindowsUiTarget { param($Title, $ProcessName) [pscustomobject]@{ Title = $Title } }
 function Set-WindowsUiFocus { param($Target) }
@@ -69,7 +85,8 @@ function Get-WindowsUiText { param($Target)
     elseif ($m.G) { $lines += "   $($m.G)                                        $mBar" }
     $lines += ((Get-MockRow $s.Row $true) + "     $mBar")
     $axis = if ($m.Tier) { 'routing profile' } else { 'reasoning effort' }
-    $lines += "  $mP  Search models...", (" up/down to navigate $mMd left/right $axis $mMd tab context window $mMd shift+tab group: $($s.Group) $mMd enter to select $mMd esc to")
+    $enter = if ($global:mockMarks -and $m.Locked) { '' } else { "enter to select $mMd " }
+    $lines += "  $mP  Search models...", (" up/down to navigate $mMd left/right $axis $mMd tab context window $mMd shift+tab group: $($s.Group) $mMd ${enter}esc to")
     $lines -join "`n"
 }
 function Send-WindowsUiKey { param($Target, $Key, $ExpectedText)
@@ -98,7 +115,7 @@ function Save-WindowsUiSnapshot { param($Target, $OutputPrefix)
 }
 '@ | Set-Content -LiteralPath $mock -Encoding UTF8
 
-$globals = 'mockClosed', 'mockGroup', 'mockWriteOnKey', 'mockStuckPane', 'mockKeys', 'mockConfigPath', 'mk', 'mockCategory'
+$globals = 'mockClosed', 'mockGroup', 'mockWriteOnKey', 'mockStuckPane', 'mockKeys', 'mockConfigPath', 'mk', 'mockCategory', 'mockMarks', 'mockLockedPair'
 function Reset-Fixture([string]$Name) {
     foreach ($variable in $globals) { Remove-Variable -Name $variable -Scope Global -ErrorAction SilentlyContinue }
     $dir = Join-Path $scratch $Name
@@ -160,6 +177,21 @@ try {
     }
     Write-Output 'PASS the 1.0.91 Category column is recorded apart from the Context figures'
 
+    $dir = Reset-Fixture 'marks'
+    $global:mockMarks = $true
+    $result = Invoke-Capture $dir
+    $rows = Read-Evidence $dir 'rows.json'
+    $shape = ($rows | ForEach-Object { '{0}|{1}|{2}|{3}' -f $_.Label, $_.Retiring, $_.Discount, $_.UnavailableReason }) -join ';'
+    $expected = 'Copilot Fusion|False||;Example Recent|False|50% Discount|;Example Default|False|50% Discount|;Example Plain|True||;' +
+        "example-locked|False||Your plan doesn't include this model.;Example Warned|False||;" +
+        "Example Policy (Early)|False||This model is disabled by your organization's policy."
+    if (($result.Default -join ',') -ne 'Example Default,Example Plain' -or ($result.Current -join ',') -ne 'Copilot Fusion,Example Recent' -or
+        (@($rows | Where-Object Warning | ForEach-Object Label) -join ',') -ne 'Example Warned') { throw 'Combined row marks were lost.' }
+    if ($shape -ne $expected -or @($result.PaneUnmatched).Count -ne 0 -or @($result.PaneRepeated).Count -ne 0 -or $result.Available -ne 5 -or $rows[1].CostTier -ne 'Medium') {
+        throw "The 1.0.129 row marks were not recorded: $shape"
+    }
+    Write-Output 'PASS 1.0.129 marks, discounts, policy-disabled rows and the shorter footer are recorded'
+
     $dir = Reset-Fixture 'cycle'
     $result = Invoke-Capture $dir @{ CycleOptions = $true }
     $options = Read-Evidence $dir 'options.json'
@@ -187,6 +219,11 @@ try {
     if (($result.PaneUnmatched -join ',') -ne 'Example Plain') { throw 'A pane that never caught up was not flagged.' }
     $rows = Read-Evidence $dir 'rows.json'
     if ($null -ne $rows[3].CostTier) { throw 'A stale pane was attributed to the highlighted row.' }
+    # Unavailable panes name no row: a repeated one is marked, whether it is the same or a stuck pane.
+    $dir = Reset-Fixture 'stuck-unavailable'
+    $global:mockMarks = $true; $global:mockLockedPair = $true; $global:mockStuckPane = 'Example Policy (Early)'
+    $result = Invoke-Capture $dir
+    if (($result.PaneRepeated -join ',') -ne 'Example Policy (Early)') { throw 'A repeated unavailable pane was not marked.' }
     Write-Output 'PASS a detail pane that never matches is flagged instead of misattributed'
 
     $dir = Reset-Fixture 'config'

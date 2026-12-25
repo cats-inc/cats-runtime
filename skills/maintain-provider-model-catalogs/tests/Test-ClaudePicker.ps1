@@ -68,7 +68,8 @@ function Get-WindowsUiText($Target) {
     $lines += ''
     if ($script:mockOnGroup) {
         $action = if ($global:mockGroupExpanded) { 'collapse' } else { 'expand' }
-        $lines += "  Enter to $action $([char]0xB7) Esc to cancel"
+        $lines += if ($global:mockNavFooter) { "  $([char]0x2191)/$([char]0x2193) to navigate $([char]0xB7) enter to $action $([char]0xB7) esc to cancel" }
+            else { "  Enter to $action $([char]0xB7) Esc to cancel" }
         return ($lines -join "`n")
     }
     $m = $script:mockModels[$script:mockRow - 1]
@@ -81,7 +82,13 @@ function Get-WindowsUiText($Target) {
         if ($m.Detail.ContainsKey($level)) { $lines += "  $($m.Detail[$level])" }
     }
     $lines += ''
-    $lines += "  Enter to set as default $([char]0xB7) s to use this session only $([char]0xB7) Esc to cancel"
+    # 2.1.358 adds a fast-mode hint and leads the lowercase footer with a navigation hint.
+    if ($global:mockNavFooter) {
+        $lines += '  Use /fast to turn on fast mode (Example One).'
+        $lines += "  $([char]0x2191)/$([char]0x2193) to navigate $([char]0xB7) s to use this session only $([char]0xB7) enter to save $([char]0xB7) esc to cancel"
+    } else {
+        $lines += "  Enter to set as default $([char]0xB7) s to use this session only $([char]0xB7) Esc to cancel"
+    }
     return ($lines -join "`n")
 }
 function Save-WindowsUiSnapshot { param($Target, $OutputPrefix)
@@ -301,6 +308,20 @@ try {
     $global:mockVisible = $null
     $global:mockCountBelowOnly = $false
 
+    $global:mockNavFooter = $true
+    $output = Join-Path $scratch 'nav-footer'
+    $null = New-Item -ItemType Directory -Path $output
+    $result = & $subject -UiHelperPath $mock -WindowTitle 'Fixture' -OutputDirectory $output `
+        -ConfigPath 'simulated-config' -ExpectedModelCount 3 -Screenshots None | ConvertFrom-Json
+    if (($result.CapturedModels.Label -join '|') -ne 'Example Default (recommended)|Example Alpha|Example Mini' -or
+        (@($result.CapturedModels[1].EffortCycle | Where-Object { $_.Level -eq 'Max' }).Detail -join '') -ne 'Uses more tokens.' -or
+        @($result.CapturedModels[0].EffortCycle.Detail | Where-Object { $_ }).Count -ne 0 -or
+        -not $result.CapturedModels[2].Unsupported) {
+        throw 'The 2.1.358 footer or its fast-mode hint was misread'
+    }
+    Write-Output 'PASS reads the navigation-first footer and leaves out the fast-mode hint'
+    $global:mockNavFooter = $false
+
     $global:mockGroupExpanded = $false
     $output = Join-Path $scratch 'group-collapsed'
     $null = New-Item -ItemType Directory -Path $output
@@ -323,6 +344,7 @@ try {
     if (-not $failed) {throw 'Rows hidden in a collapsed group were not reported as missing'}
     Write-Output 'PASS reads rows above a collapsed More models row and reports the hidden ones'
 } finally {
+    Remove-Variable -Name mockNavFooter -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name mockGroupAfter -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name mockGroupExpanded -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name mockLinear -Scope Global -ErrorAction SilentlyContinue

@@ -1,0 +1,219 @@
+# Source: agent-operated Codex CLI 0.180.0 /model picker, Windows UI Automation visible text
+#   (Capture-CodexPicker.ps1 -ExpectedModelCount 9 -Screenshots None; one window screenshot of the list kept private)
+# Observed: 2026-12-26 01:27:15-01:27:29 (local time, UTC+8), Windows 11 native, Windows Terminal
+# Launch: codex --model gpt-5.6-luna from an already trusted folder, after clearing agent variables;
+#   (current) marks that per-invocation model and the saved effort only.
+# Keys: /model + Enter, then the helper's arrow keys, Enter on model and More reasoning rows and Escape;
+#   Escape and /exit at the end. No effort was confirmed.
+# Settings: ~/.codex/config.toml kept its prelaunch SHA-256 through the capture.
+# Reading: nine model rows, none marked (default). The list shows eight rows and scrolls; a lone arrow marks
+#   hidden rows. Labels use a space where codex debug models uses a hyphen. gpt-5.6-sol and gpt-5.6-terra
+#   (visibility hide in codex debug models) are gone.
+
+## Model list, first row highlighted
+  Select Model and Effort
+
+› 1. GPT-6.3 Astra           Our most capable and intuitive model.
+  2. GPT-6.2 Astra           Previous generation model for complex coding and professional work.
+  3. GPT-6.2 Sol             Fast, go-to model for coding and everyday work.
+  4. GPT-6.1 Terra           Efficient model that excels at visual understanding and computer use.
+  5. GPT-6.1 Sol             Previous generation model for coding and everyday work.
+  6. GPT-6 Astra             Previous generation model for complex coding and professional work.
+  7. GPT-6 Sol               Legacy model for coding and everyday work.
+  8. GPT-6 Luna              Fast and affordable model for easier tasks.
+↓
+  enter select · esc back
+
+## Model list, last row highlighted
+  Select Model and Effort
+
+↑
+  2. GPT-6.2 Astra           Previous generation model for complex coding and professional work.
+  3. GPT-6.2 Sol             Fast, go-to model for coding and everyday work.
+  4. GPT-6.1 Terra           Efficient model that excels at visual understanding and computer use.
+  5. GPT-6.1 Sol             Previous generation model for coding and everyday work.
+  6. GPT-6 Astra             Previous generation model for complex coding and professional work.
+  7. GPT-6 Sol               Legacy model for coding and everyday work.
+  8. GPT-6 Luna              Fast and affordable model for easier tasks.
+› 9. GPT-5.6 Luna (current)  Legacy fast model for simpler tasks.
+
+  enter select · esc back
+
+## Model 1 reasoning
+  Select Reasoning Level for GPT-6.3 Astra
+
+  1. Low               Fast responses with lighter reasoning
+› 2. Medium (default)  Balances speed and reasoning depth for everyday tasks
+  3. High              Greater reasoning depth for complex problems
+  4. Extra high        Extra high reasoning depth for complex problems
+  5. Persistent        Keep working on long-running tasks
+  6. More reasoning…   Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+
+## Model 1 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max    For difficult problems when quality matters more than speed · higher usage
+  2. Ultra  For demanding work using multiple agents · highest usage
+
+  enter default · s session · esc back
+
+## Model 2 reasoning
+  Select Reasoning Level for GPT-6.2 Astra
+
+› 1. Low (default)    Fast responses with lighter reasoning
+  2. Medium           Balances speed and reasoning depth for everyday tasks
+  3. High             Greater reasoning depth for complex problems
+  4. Extra high       Extra high reasoning depth for complex problems
+  5. More reasoning…  Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+
+## Model 2 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max    For difficult problems when quality matters more than speed · higher usage
+  2. Ultra  For demanding work using multiple agents · highest usage
+
+  enter default · s session · esc back
+
+## Model 3 reasoning
+  Select Reasoning Level for GPT-6.2 Sol
+
+› 1. Low (default)    Fast responses with lighter reasoning
+  2. Medium           Balances speed and reasoning depth for everyday tasks
+  3. High             Greater reasoning depth for complex problems
+  4. Extra high       Extra high reasoning depth for complex problems
+  5. More reasoning…  Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+
+## Model 3 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max    For difficult problems when quality matters more than speed · higher usage
+  2. Ultra  For demanding work using multiple agents · highest usage
+
+  enter default · s session · esc back
+
+## Model 4 reasoning
+  Select Reasoning Level for GPT-6.1 Terra
+
+› 1. Low (default)    Fast responses with lighter reasoning
+  2. Medium           Balances speed and reasoning depth for everyday tasks
+  3. High             Greater reasoning depth for complex problems
+  4. Extra high       Extra high reasoning depth for complex problems
+  5. More reasoning…  Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+
+## Model 4 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max    For difficult problems when quality matters more than speed · higher usage
+  2. Ultra  For demanding work using multiple agents · highest usage
+
+  enter default · s session · esc back
+
+## Model 5 reasoning
+  Select Reasoning Level for GPT-6.1 Sol
+
+› 1. Low (default)    Fast responses with lighter reasoning
+  2. Medium           Balances speed and reasoning depth for everyday tasks
+  3. High             Greater reasoning depth for complex problems
+  4. Extra high       Extra high reasoning depth for complex problems
+  5. More reasoning…  Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+
+## Model 5 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max    For difficult problems when quality matters more than speed · higher usage
+  2. Ultra  For demanding work using multiple agents · highest usage
+
+  enter default · s session · esc back
+
+## Model 6 reasoning
+  Select Reasoning Level for GPT-6 Astra
+
+  1. Low               Fast responses with lighter reasoning
+› 2. Medium (default)  Balances speed and reasoning depth for everyday tasks
+  3. High              Greater reasoning depth for complex problems
+  4. Extra high        Extra high reasoning depth for complex problems
+  5. More reasoning…   Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+
+## Model 6 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max    For difficult problems when quality matters more than speed · higher usage
+  2. Ultra  For demanding work using multiple agents · highest usage
+
+  enter default · s session · esc back
+
+## Model 7 reasoning
+  Select Reasoning Level for GPT-6 Sol
+
+  1. Low               Fast responses with lighter reasoning
+› 2. Medium (default)  Balances speed and reasoning depth for everyday tasks
+  3. High              Greater reasoning depth for complex problems
+  4. Extra high        Extra high reasoning depth for complex problems
+  5. More reasoning…   Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+
+## Model 7 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max    For difficult problems when quality matters more than speed · higher usage
+  2. Ultra  For demanding work using multiple agents · highest usage
+
+  enter default · s session · esc back
+
+## Model 8 reasoning
+  Select Reasoning Level for GPT-6 Luna
+
+  1. Low               Fast responses with lighter reasoning
+› 2. Medium (default)  Balances speed and reasoning depth for everyday tasks
+  3. High              Greater reasoning depth for complex problems
+  4. Extra high        Extra high reasoning depth for complex problems
+  5. More reasoning…   Max consumes usage limits faster
+
+  enter default · s session · esc back
+
+## Model 8 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max  For difficult problems when quality matters more than speed · higher usage
+
+  enter default · s session · esc back
+
+## Model 9 reasoning
+  Select Reasoning Level for GPT-5.6 Luna
+
+  1. Low                   Fast responses with lighter reasoning
+  2. Medium (default)      Balances speed and reasoning depth for everyday tasks
+  3. High                  Greater reasoning depth for complex problems
+› 4. Extra high (current)  Extra high reasoning depth for complex problems
+  5. More reasoning…       Max consumes usage limits faster
+
+  enter default · s session · esc back
+
+## Model 9 more reasoning
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+› 1. Max  For difficult problems when quality matters more than speed · higher usage
+
+  enter default · s session · esc back

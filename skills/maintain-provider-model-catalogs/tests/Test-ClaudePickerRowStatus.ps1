@@ -53,9 +53,11 @@ function Get-WindowsUiText($Target) {
             }
             if ($script:mockOnGroup) {
                 $action = if ($script:mockExpanded) { 'collapse' } else { 'expand' }
-                $lines += @('', "  Enter to $action $([char]0xB7) Esc to cancel")
+                $lines += @('', $(if ($global:mockNavFooter) { "  $([char]0x2191)/$([char]0x2193) to navigate $([char]0xB7) enter to $action $([char]0xB7) esc to cancel" }
+                    else { "  Enter to $action $([char]0xB7) Esc to cancel" }))
             } else {
-                $lines += @('', "  Enter to set as default $([char]0xB7) s to use this session only $([char]0xB7) Esc to cancel")
+                $lines += @('', $(if ($global:mockNavFooter) { "  $([char]0x2191)/$([char]0x2193) to navigate $([char]0xB7) s to use this session only $([char]0xB7) enter to save $([char]0xB7) esc to cancel" }
+                    else { "  Enter to set as default $([char]0xB7) s to use this session only $([char]0xB7) Esc to cancel" }))
             }
         }
         'status' {
@@ -174,6 +176,16 @@ try {
         throw 'A row under the More models group was not reached or the group was not expanded once'
     }
     Write-Output 'PASS expands a collapsed More models row and steps over an expanded one'
+
+    $global:mockNavFooter = $true
+    $global:mockGroupEnters = 0
+    $result = & $subject -UiHelperPath $mock -WindowTitle 'Fixture' -Rows '3,1' `
+        -OutputFile (Join-Path $scratch 'nav-footer.json') -ConfigPath 'simulated-config' | ConvertFrom-Json
+    if (($result.Rows.StatusModel -join '|') -ne 'example-beta-2|Default (Example One)' -or $global:mockGroupEnters -ne 1) {
+        throw 'The 2.1.358 navigation-first footer was misread'
+    }
+    Write-Output 'PASS reads the navigation-first footer'
+    $global:mockNavFooter = $false
     $global:mockGroupAfter = $null
 
     $global:mockStartInPicker = $true
@@ -189,6 +201,7 @@ try {
     Write-Output 'PASS requires an empty prompt at the start'
 } finally {
     Remove-Variable -Name mockConfigChangeAfterS -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name mockNavFooter -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name mockStartInPicker -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name mockGroupAfter -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name mockGroupEnters -Scope Global -ErrorAction SilentlyContinue

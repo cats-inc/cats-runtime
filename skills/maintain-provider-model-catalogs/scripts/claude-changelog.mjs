@@ -2,6 +2,8 @@
 
 // Reads the release notes that an installed Claude Code binary embeds for its recent versions.
 // The notes are one JavaScript string or template literal that starts with "## <version>".
+// Builds by 2.1.347 embed none: Claude Code downloads its public changelog to
+// `<config dir>/cache/changelog.md` instead, which is read when the binary holds no literal.
 // This is static-artifact evidence: it says what a version changed, not what an account's
 // picker offers. It never launches Claude Code and reads no settings or credentials.
 
@@ -66,12 +68,40 @@ function parseSections(text) {
   return sections;
 }
 
-export function readClaudeChangelog({ binaryPath, since, grep }) {
+// The cached changelog's sections up to the installed version: the cache is downloaded on its own
+// schedule, so it can also describe versions this machine does not have. A cache that ends at or
+// before `since` says nothing about the newer versions, so it is an error rather than an empty,
+// clean-looking result. Some versions have no section at all, so how far the cache reaches is read
+// from its newest section, before the newer ones are left out.
+function readCachedSections(cachePath, since, installed) {
+  let text;
+  try {
+    text = readFileSync(resolve(cachePath), 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    throw new Error('No embedded changelog literal was found in this binary, and Claude Code has no cached changelog.');
+  }
+  const sections = parseSections(text);
+  if (sections.length === 0) throw new Error('No embedded changelog literal was found, and the cached changelog has no version headings.');
+  if (since && compareVersions(sections[0].version, since) <= 0) {
+    throw new Error(`No embedded changelog literal was found, and the cached changelog ends at ${sections[0].version}.`);
+  }
+  return {
+    sections: sections.filter((section) => !installed || compareVersions(section.version, installed) <= 0),
+    newestCached: sections[0].version,
+  };
+}
+
+export function readClaudeChangelog({ binaryPath, cachePath, since, installed, grep }) {
   const buffer = readFileSync(resolve(binaryPath));
   const literals = findChangelogLiterals(buffer);
-  if (literals.length === 0) throw new Error('No embedded changelog literal was found in this binary.');
+  if (literals.length === 0 && !cachePath) throw new Error('No embedded changelog literal was found in this binary.');
   // Prefer the literal with the most version sections when a bundle carries more than one.
-  const sections = literals.map(parseSections).sort((a, b) => b.length - a.length)[0];
+  const embedded = literals.length > 0;
+  const { sections, newestCached } = embedded
+    ? { sections: literals.map(parseSections).sort((a, b) => b.length - a.length)[0], newestCached: null }
+    : readCachedSections(cachePath, since, installed);
+  const newest = sections[0]?.version ?? null;
   const filter = grep ? new RegExp(grep, 'i') : null;
   const selected = sections
     .filter((section) => !since || compareVersions(section.version, since) > 0)
@@ -80,8 +110,11 @@ export function readClaudeChangelog({ binaryPath, since, grep }) {
       entries: filter ? section.entries.filter((entry) => filter.test(entry)) : section.entries,
     }));
   return {
+    source: embedded ? 'embedded' : 'cache',
+    // A build embeds notes up to its previous release, so only a cache can be behind its build.
+    endsBeforeInstalled: Boolean(newestCached && installed && compareVersions(newestCached, installed) < 0),
     sha256: createHash('sha256').update(buffer).digest('hex'),
-    newestEmbeddedVersion: sections[0]?.version ?? null,
+    newestEmbeddedVersion: newest,
     oldestEmbeddedVersion: sections[sections.length - 1]?.version ?? null,
     since: since ?? null,
     grep: grep ?? null,
@@ -92,11 +125,14 @@ export function readClaudeChangelog({ binaryPath, since, grep }) {
 function cliUsage() {
   return [
     'Usage:',
-    '  claude-changelog.mjs --binary <claude executable> [--since <version>] [--grep <regex>]',
+    '  claude-changelog.mjs --binary <claude executable> [--cache <changelog.md>] [--installed <version>]',
+    '                       [--since <version>] [--grep <regex>]',
     '',
     'Prints the embedded release notes newer than --since (exclusive) as JSON. --grep keeps only',
     'matching entries, case-insensitively. A build embeds notes up to its previous release, so the',
-    'newest section can be older than the binary itself.',
+    'newest section can be older than the binary itself. Builds by 2.1.347 embed none; pass the',
+    'changelog Claude Code downloads, normally ~/.claude/cache/changelog.md, as --cache. With',
+    '--installed, newer cached notes are left out and endsBeforeInstalled says when the cache lags.',
   ].join('\n');
 }
 
@@ -104,7 +140,9 @@ function main() {
   try {
     const { values } = parseArgs({ options: {
       binary: { type: 'string' },
+      cache: { type: 'string' },
       since: { type: 'string' },
+      installed: { type: 'string' },
       grep: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     } });
@@ -113,8 +151,10 @@ function main() {
       if (!values.help) process.exitCode = 1;
       return;
     }
-    if (values.since && !/^\d+\.\d+\.\d+$/.test(values.since)) throw new Error('--since must be a version such as 2.1.282.');
-    const result = readClaudeChangelog({ binaryPath: values.binary, since: values.since, grep: values.grep });
+    for (const name of ['since', 'installed']) {
+      if (values[name] && !/^\d+\.\d+\.\d+$/.test(values[name])) throw new Error(`--${name} must be a version such as 2.1.282.`);
+    }
+    const result = readClaudeChangelog({ binaryPath: values.binary, cachePath: values.cache, since: values.since, installed: values.installed, grep: values.grep });
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);

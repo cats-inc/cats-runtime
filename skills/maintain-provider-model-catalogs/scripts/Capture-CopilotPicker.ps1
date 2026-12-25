@@ -66,9 +66,10 @@ $target = Get-WindowsUiTarget -Title $WindowTitle -ProcessName 'WindowsTerminal'
 
 $PROMPT = [string][char]0x276F; $LEFT = [string][char]0x2190; $RIGHT = [string][char]0x2192
 $CHECK = [string][char]0x2713; $DASH = [string][char]0x2014; $MID = [string][char]0x00B7; $RULE = [string][char]0x2500
-$BAR = [string][char]0x2503
-$footer = 'enter to select'
-$unavailableText = "Your plan doesn't include this model"
+$BAR = [string][char]0x2503; $BULLET = [string][char]0x2022
+# From 1.0.129 an unavailable row drops "enter to select" but keeps the group hint.
+$footer = 'enter to select|shift\+tab group: '
+$unavailablePattern = "^(?:Your plan doesn't include this model|This model is disabled by your organization's policy)"
 
 function Get-ConfigDigest {
     if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) { return 'absent' }
@@ -85,11 +86,14 @@ function Read-Pane([string[]]$Lines) {
     $rules = @(for ($i = 0; $i -lt $Lines.Count; $i++) { if ($Lines[$i] -match "^\s*$RULE{20,}") { $i } })
     if ($rules.Count -lt 2) { return $null }
     $body = @($Lines[($rules[-2] + 1)..($rules[-1] - 1)] | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
-    $pane = [ordered]@{ Title = $null; CostTier = $null; Credits = [ordered]@{}; Unavailable = $false; Text = ($body -join "`n") }
+    $pane = [ordered]@{ Title = $null; CostTier = $null; Discount = $null; Credits = [ordered]@{}; Unavailable = $false
+        UnavailableReason = $null; Text = ($body -join "`n") }
     foreach ($line in $body) {
-        if ($line -match "^(.+?) $MID (\S+) cost$") { $pane.Title = $Matches[1]; $pane.CostTier = $Matches[2] }
+        if ($line -match "^(.+?) $MID (\S+) cost(?: $BULLET (.+))?$") {
+            $pane.Title = $Matches[1]; $pane.CostTier = $Matches[2]; $pane.Discount = $Matches[3]
+        }
         elseif ($line -match '^(Input|Output|Cache Read|Cache Write)\s+\.*\s*([0-9.]+)$') { $pane.Credits[$Matches[1] -replace ' ', ''] = [double]$Matches[2] }
-        elseif ($line.StartsWith($unavailableText)) { $pane.Unavailable = $true }
+        elseif ($line -match $unavailablePattern) { $pane.Unavailable = $true; $pane.UnavailableReason = $line }
     }
     [pscustomobject]$pane
 }
@@ -102,9 +106,14 @@ function Read-Picker([string]$Text) {
         $line = $lines[$i]
         if ($line -notmatch "^\s$PROMPT (\S.*)$" -or $line -match 'Search models') { continue }
         $parts = @($Matches[1].Trim() -split '\s{2,}')
-        $label = $parts[0]; $current = $false; $default = $false
-        if ($label.EndsWith(" $CHECK")) { $current = $true; $label = $label.Substring(0, $label.Length - 2) }
-        if ($label.EndsWith(' (default)')) { $default = $true; $label = $label.Substring(0, $label.Length - 10) }
+        # 1.0.129 writes its marks after the label as "! Retiring" or "!" (another warning), "(default)",
+        # "*" (discounted) and the current check. Any of them can be missing, so strip until none is left.
+        $label = $parts[0]; $marks = @{}
+        $suffixes = [ordered]@{ ' ! Retiring' = 'Retiring'; ' !' = 'Warning'; ' (default)' = 'Default'; ' *' = 'Discounted'; " $CHECK" = 'Current' }
+        do {
+            $suffix = $suffixes.Keys | Where-Object { $label.EndsWith($_) } | Select-Object -First 1
+            if ($suffix) { $marks[$suffixes[$suffix]] = $true; $label = $label.Substring(0, $label.Length - $suffix.Length) }
+        } while ($suffix)
         $optionPart = $parts[-1]; $option = $null
         if ($optionPart -match "^$LEFT (.+) $RIGHT$") { $option = $Matches[1] }
         # From 1.0.91 a Category word (Versatile, Lightweight, Powerful) precedes the Context column.
@@ -119,7 +128,8 @@ function Read-Picker([string]$Text) {
             $heading = $Matches[1]
             if ($heading -notmatch '\s{2,}') { $group = $heading }
         }
-        $state.Row = [pscustomobject]@{ Label = $label; Default = $default; Current = $current
+        $state.Row = [pscustomobject]@{ Label = $label; Default = [bool]$marks.Default; Current = [bool]$marks.Current
+            Retiring = [bool]$marks.Retiring; Warning = [bool]$marks.Warning
             Category = $category; Context = $context; Option = $option; Group = $group }
         break
     }
@@ -129,7 +139,7 @@ function Read-Picker([string]$Text) {
 function Test-PaneMatches($State) {
     if (-not $State.Row -or -not $State.Pane) { return $false }
     if ($State.Pane.Unavailable) { return $true }
-    if ($State.Row.Label -eq 'Auto') { return $State.Pane.Text -match 'Auto routes' }
+    if ($State.Row.Label -in 'Auto', 'Copilot Fusion') { return $State.Pane.Text -match 'Auto routes|Copilot Fusion chooses' }
     return $State.Pane.Title -ceq $State.Row.Label
 }
 
@@ -171,13 +181,20 @@ function Send-PickerKey([ValidateSet('Up','Down','Left','Right')][string]$Key) {
     $state
 }
 
+# Unavailable panes do not name their row, so one equal to the previous row's is either the same
+# reason or a pane that never caught up. PaneRepeated marks it: check that reason on the screen.
+$script:previousPane = $null
 function New-RowRecord([int]$Index, $State, [string]$Group) {
     $pane = $State.Pane; $matched = Test-PaneMatches $State
+    $repeated = [bool]($matched -and $pane.Unavailable -and $pane.Text -ceq $script:previousPane)
+    $script:previousPane = $(if ($pane) { $pane.Text } else { $null })
     [pscustomobject]@{ Index = $Index; Group = $Group; Label = $State.Row.Label
-        Default = $State.Row.Default; Current = $State.Row.Current
-        Unavailable = ($matched -and $pane.Unavailable); Category = $State.Row.Category; Context = @($State.Row.Context)
+        Default = $State.Row.Default; Current = $State.Row.Current; Retiring = $State.Row.Retiring; Warning = $State.Row.Warning
+        Unavailable = ($matched -and $pane.Unavailable)
+        UnavailableReason = $(if ($matched) { $pane.UnavailableReason } else { $null }); Category = $State.Row.Category; Context = @($State.Row.Context)
         Option = $State.Row.Option; CostTier = $(if ($matched) { $pane.CostTier } else { $null })
-        Credits = $(if ($matched) { $pane.Credits } else { $null }); PaneMatched = $matched }
+        Discount = $(if ($matched) { $pane.Discount } else { $null })
+        Credits = $(if ($matched) { $pane.Credits } else { $null }); PaneMatched = $matched; PaneRepeated = $repeated }
 }
 
 Set-WindowsUiFocus $target
@@ -270,6 +287,7 @@ $summary = [ordered]@{
     Current = @($rows | Where-Object Current | ForEach-Object Label)
     ContextRows = @($rows | Where-Object { $_.Context.Count -eq 2 } | ForEach-Object Label)
     PaneUnmatched = @($rows | Where-Object { -not $_.PaneMatched } | ForEach-Object Label)
+    PaneRepeated = @($rows | Where-Object PaneRepeated | ForEach-Object Label)
     Cycled = $options.Count; Irregular = @($options | Where-Object { $_.Shape -ne 'linear' } | ForEach-Object Label)
     Steps = $script:steps; Screenshots = $screenshotCount; ConfigUnchanged = $true
 }

@@ -396,6 +396,46 @@ test('effort-default drift is reported once the values agree', () => {
   assert.equal(summary.findings[0].field, 'effortDefault');
 });
 
+test('an acknowledged effort order does not hide a later default change', () => {
+  const acknowledgements = validateAcknowledgements({ schemaVersion: 1, acknowledgements: [
+    { provider: 'ex', kind: 'field-drift', subject: 'a', field: 'efforts', observed: ['high', 'low'], reason: 'order only', evidence: 'docs/x.md', acknowledgedOn: '2026-12-26' },
+  ] });
+  const drift = (effortDefault) => validateSnapshot({
+    snapshot: snapshotOf([source({ coverage: { membership: 'complete', efforts: EFFORT, effortDefault: true }, models: [
+      { id: 'a', efforts: ['high', 'low'], effortDefault }, { id: 'b' }, { id: 'c-low' }, { id: 'c-high' },
+    ] })]),
+    catalogDocument: { catalogs: [fullScope()] },
+    acknowledgements,
+  }).needsAgent;
+  assert.deepEqual(drift('low'), []);
+  assert.deepEqual(drift('high'), ['ex/cli']);
+});
+
+test('the Codex source confirms a hyphenated label and the HTML view agrees', () => {
+  const codex = SOURCES.find((candidate) => candidate.provider === 'codex');
+  const report = (label) => validateSnapshot({
+    snapshot: snapshotOf([source({ coverage: { ...codex.coverage, efforts: null, effortDefault: false }, models: [
+      { id: 'a', label }, { id: 'b' }, { id: 'c-low' }, { id: 'c-high' },
+    ] })]),
+    catalogDocument: { catalogs: [fullScope()] },
+  });
+  const same = report('Ex-A');
+  assert.deepEqual(same.needsAgent, []);
+  assert.ok(!renderHtml(same, { handoff: null, files: {} }).includes('class="lbl diff">Ex-A<'));
+  const relabelled = report('Ex-A2');
+  assert.deepEqual(relabelled.needsAgent, ['ex/cli']);
+  assert.ok(renderHtml(relabelled, { handoff: null, files: {} }).includes('class="lbl diff">Ex-A2<'));
+});
+
+test('a source can ignore label separators without ignoring a real relabel', () => {
+  const labels = (label, ...names) => compareScope(source({ coverage: { membership: 'complete', label }, models: [
+    { id: 'a', label: names[0] }, { id: 'b' }, { id: 'c-low' }, { id: 'c-high' },
+  ] }), fullScope()).findings.filter((finding) => finding.field === 'label').length;
+  assert.equal(labels('ignore-separators', 'Ex-A'), 0);
+  assert.equal(labels('ignore-separators', 'Ex-A2'), 1);
+  assert.equal(labels(true, 'Ex-A'), 1);
+});
+
 test('a catalog entry on a hidden row needs an agent', () => {
   const summary = compareScope(source({ coverage: { membership: 'complete' }, models: [
     { id: 'a' }, { id: 'b', hidden: true }, { id: 'c-low' }, { id: 'c-high' },
@@ -503,6 +543,15 @@ test('a source without enumeration asks for a capture only when picker notes app
   const loud = compareScope(source({ coverage: { membership: 'none' }, models: [], cliVersion: '1.0.1', signals: [{ kind: 'changelog', sections: [{ version: '1.0.1', entries: ['Added Ex 2 to /model'] }] }] }), fullScope());
   assert.deepEqual(kinds(loud), ['version-changed:info:cli_version', 'capture-needed:agent:picker', 'no-automatic-source:info:picker']);
   assert.deepEqual(loud.findings[1].observed, ['1.0.1: Added Ex 2 to /model']);
+  // Unreadable notes after a version change leave the scope unexplained, not clean.
+  const signals = [{ kind: 'changelog-unreadable', message: 'changelog not found' }];
+  const blind = compareScope(source({ coverage: { membership: 'none' }, models: [], cliVersion: '1.0.1', signals }), fullScope());
+  assert.deepEqual(kinds(blind), ['version-changed:info:cli_version', 'signal-unreadable:agent:changelog', 'no-automatic-source:info:picker']);
+  // A denied read stays with the operator alone, also after a version change.
+  const denied = compareScope(source({ coverage: { membership: 'none' }, models: [], cliVersion: '1.0.1',
+    signals: [{ kind: 'changelog-unreadable', message: 'EACCES: permission denied, open binary' }] }), fullScope());
+  assert.equal(denied.verdict, 'operator');
+  assert.ok(denied.findings.every((finding) => finding.audience !== 'agent'));
 });
 
 test('build numbers are not compared with release versions, and source notes surface', () => {
@@ -866,6 +915,28 @@ test('a source that cannot find its CLI is unavailable, not an error', async () 
   assert.equal(result.status, 'unavailable');
   assert.equal(result.reason, 'not-installed');
   assert.deepEqual(result.models, []);
+});
+
+test('the Claude source reads the cached changelog for the installed version only and reports a lagging cache', async () => {
+  const claude = SOURCES.find((candidate) => candidate.provider === 'claude');
+  const home = mkdtempSync(join(tmpdir(), 'claude-source-test-'));
+  try {
+    const versions = join(home, '.local', 'share', 'claude', 'versions');
+    mkdirSync(versions, { recursive: true });
+    mkdirSync(join(home, '.claude', 'cache'), { recursive: true });
+    writeFileSync(join(versions, '9.9.5'), 'no notes here');
+    const probe = async (...cached) => {
+      writeFileSync(join(home, '.claude', 'cache', 'changelog.md'), cached.map((version) => `## ${version}\n\n- Added Opus ${version} to /model\n`).join('\n'));
+      return (await claude.probe({ home, scope: { cli_version: '9.9.1' }, env: () => ({}) })).signals;
+    };
+    const current = await probe('9.9.6', '9.9.5', '9.9.2');
+    assert.deepEqual(current.map((signal) => [signal.kind, signal.source, signal.sections.map((section) => section.version)]), [['changelog', 'cache', ['9.9.5', '9.9.2']]]);
+    const lagging = await probe('9.9.2');
+    assert.deepEqual(lagging.map((signal) => signal.kind), ['changelog', 'changelog-unreadable']);
+    assert.match(lagging[1].message, /ends at 9\.9\.2, before the installed 9\.9\.5/);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 });
 
 test('a degraded source is tried once more and keeps the better answer', async () => {

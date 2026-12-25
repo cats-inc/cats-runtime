@@ -614,7 +614,7 @@ export const SOURCES = [
   {
     ...SCOPE('claude'),
     sourceClass: 'static-artifact',
-    command: 'embedded release notes of the installed Claude Code build',
+    command: 'release notes of the installed Claude Code build (embedded, or its cached changelog.md)',
     coverage: { membership: 'none' },
     async probe(ctx) {
       const installed = newestClaudeVersion(ctx.home);
@@ -630,8 +630,13 @@ export const SOURCES = [
       const since = ctx.scope?.cli_version;
       if (!binary || !since || !version || compareSemver(version, since) <= 0) return result;
       try {
-        const changelog = readClaudeChangelog({ binaryPath: binary, since });
-        return { ...result, signals: [{ kind: 'changelog', since, newestEmbeddedVersion: changelog.newestEmbeddedVersion, sections: claudeChangelogSignals(changelog) }] };
+        const configDir = ctx.env().CLAUDE_CONFIG_DIR || join(ctx.home, '.claude');
+        const changelog = readClaudeChangelog({ binaryPath: binary, cachePath: join(configDir, 'cache', 'changelog.md'), since, installed: version });
+        const signals = [{ kind: 'changelog', since, source: changelog.source, newestEmbeddedVersion: changelog.newestEmbeddedVersion, sections: claudeChangelogSignals(changelog) }];
+        if (changelog.endsBeforeInstalled) {
+          signals.push({ kind: 'changelog-unreadable', message: `The cached changelog ends at ${changelog.newestEmbeddedVersion}, before the installed ${version}, so its notes may be missing.` });
+        }
+        return { ...result, signals };
       } catch (error) {
         if (isPermissionDenied(error)) throw error;
         return { ...result, signals: [{ kind: 'changelog-unreadable', message: sanitize(error.message) }] };
@@ -642,7 +647,8 @@ export const SOURCES = [
     ...SCOPE('codex'),
     sourceClass: 'machine-readable',
     command: 'codex debug models',
-    coverage: { membership: 'complete', label: true, efforts: 'codex.reasoning_effort', effortDefault: true },
+    // 0.180.0 prints GPT-6.1-Sol here and GPT-6.1 Sol in the picker, whose spelling the catalog keeps.
+    coverage: { membership: 'complete', label: 'ignore-separators', efforts: 'codex.reasoning_effort', effortDefault: true },
     async probe(ctx) {
       const executable = locate(ctx, 'codex');
       const { version } = npmVersion(executable, '@openai/codex');

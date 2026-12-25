@@ -53,8 +53,9 @@ const patch = { schema_version: 2, catalogs: [{
 function cli(command, extra = []) {
   const result = spawnSync(process.execPath, [join(packageRoot, 'build/runtime/bin/catalogs.js'), command,
     '--package-root', packageRoot, '--runtime-root', runtimeRoot, '--file', candidatePath, ...extra],
-  { encoding: 'utf8', windowsHide: true });
-  assert.equal(result.status, 0, result.stderr || result.stdout);
+  // The preview prints the whole effective catalog, which is over spawnSync's 1 MiB default.
+  { encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   return JSON.parse(result.stdout);
 }
 writeFileSync(candidatePath, JSON.stringify(patch));

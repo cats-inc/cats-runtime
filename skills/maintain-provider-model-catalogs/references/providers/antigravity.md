@@ -1,6 +1,6 @@
 # Antigravity (agy) Catalog Refresh
 
-Last updated: 2026-10-20
+Last updated: 2026-12-26
 
 Use this path for agy model-picker and per-model effort evidence. Current model names, option sets,
 and counts belong in catalog data and evidence, not this guide. The retained procedures come from
@@ -68,6 +68,13 @@ and leave it out of the catalog unless the operator supplies an ID for a plan th
 Re-read such a row on every refresh: on 1.4.2 the same plan showed `Gemini 4 Argon` as a normal
 first row with a slider and `enter Select`, and `agy models` listed its three effort IDs. The
 picker opens on the `(current)` row, so press Up to the first row before starting the helper.
+
+On 1.6.4 the `Orchestrator` row replaced the slider with a Planner and an Executor field, each with
+its own model and effort (`◂ ▸` steps the value, `tab` moves to the next field), while `agy models`
+listed two ids named after a planner, `Orchestrator (Neon)` and `Orchestrator (Carbon)`, and
+`agy --help` had no planner or executor option. The ids carry no evidence for an effort or an
+executor, and a planner without an id (Claude Opus 5.5) has no execution. Ask the operator how to
+project such a row; do not build ids from the fields.
 
 Use Windows PowerShell 5.1 and pass labels as an array from a wrapper script. Capture and inspect
 one initial screenshot to verify text correspondence; the helper itself saves text only and

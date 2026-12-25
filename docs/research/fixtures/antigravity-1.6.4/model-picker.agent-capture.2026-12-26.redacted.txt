@@ -1,0 +1,157 @@
+# Source: agent-operated Antigravity CLI (agy) 1.6.4 /model picker, Windows UI Automation visible text
+#   (Capture-AntigravityPicker.ps1, rows 1-7; one window screenshot of the opened list kept private)
+# Observed: 2026-12-26 (local time, UTC+8; helper text files 01:16:25-01:16:26), Windows 11 native, Windows Terminal
+# Account: existing Google AI Pro sign-in; the banner line with the account is omitted.
+# Keys: /model + Enter, the helper's Up/Down, then on the Orchestrator row Right twice and Left twice
+#   inside the Planner field; Escape and Ctrl+C twice at the end. No model or effort was selected.
+# Settings: ~/.gemini/antigravity-cli/settings.json kept its prelaunch SHA-256 through exit.
+# Reading: seven rows. New: Gemini Neon, Gemini Carbon (Unavailable on 1.5.9, now enter Select),
+#   Gemini Helium. "Gemini 4 Hydrogen" is now "Gemini Hydrogen". One Orchestrator row replaces
+#   Orchestrator (Argon): it has a Planner field (Gemini Neon, Gemini Carbon, Claude Opus 5.5) and an
+#   Executor field (four values, only Gemini Helium read), each with its own effort slider.
+#   agy models lists two Orchestrator ids, (Neon) and (Carbon). Gone: Gemini 4 Argon, Gemini 3.8 Flash,
+#   GPT-OSS 120B (Medium). No default marker. The filled slider dot is the session or remembered
+#   effort, not a default.
+
+## Row 1 highlighted
+Switch Model
+
+  Search:
+          ────────────────────
+
+> Gemini Neon       (current)
+  Gemini Carbon
+  Gemini Helium
+  Gemini Hydrogen
+  Orchestrator
+  Claude Opus 5.5
+  Claude Sonnet 5.5
+
+  Effort  ◂      ●━━━━━━━━━━●━━━━━━━━━━●━━━━━━━━━━◉      ▸
+                low      medium      high       xhigh
+            Extra-deep reasoning for demanding problems — slower than high
+
+Keyboard: ↑/↓ Navigate  ←/→ Effort  enter Select  esc Go Back
+
+## Row 2 highlighted
+Switch Model
+
+  Search:
+          ────────────────────
+
+  Gemini Neon       (current)
+> Gemini Carbon
+  Gemini Helium
+  Gemini Hydrogen
+  Orchestrator
+  Claude Opus 5.5
+  Claude Sonnet 5.5
+
+  Effort  ◂        ●━━━━━━━━━━━━━━◉──────────────○        ▸
+                  low          medium          high
+            Balanced speed and reasoning quality for most tasks
+
+Keyboard: ↑/↓ Navigate  ←/→ Effort  enter Select  esc Go Back
+
+## Row 3 highlighted
+Switch Model
+
+  Search:
+          ────────────────────
+
+  Gemini Neon       (current)
+  Gemini Carbon
+> Gemini Helium
+  Gemini Hydrogen
+  Orchestrator
+  Claude Opus 5.5
+  Claude Sonnet 5.5
+
+  Effort  ◂      ●━━━━━━━━━━◉──────────○──────────○      ▸
+                low      medium      high       xhigh
+            Balanced speed and reasoning quality for most tasks
+
+Keyboard: ↑/↓ Navigate  ←/→ Effort  enter Select  esc Go Back
+
+## Row 4 highlighted
+Switch Model
+
+  Search:
+          ────────────────────
+
+  Gemini Neon       (current)
+  Gemini Carbon
+  Gemini Helium
+> Gemini Hydrogen
+  Orchestrator
+  Claude Opus 5.5
+  Claude Sonnet 5.5
+
+  Effort  ◂      ●━━━━━━━━━━◉──────────○──────────○      ▸
+                low      medium      high       xhigh
+            Balanced speed and reasoning quality for most tasks
+
+Keyboard: ↑/↓ Navigate  ←/→ Effort  enter Select  esc Go Back
+
+## Row 5 highlighted
+Switch Model
+
+  Search:
+          ────────────────────
+
+  Gemini Neon       (current)
+  Gemini Carbon
+  Gemini Helium
+  Gemini Hydrogen
+> Orchestrator
+  Claude Opus 5.5
+  Claude Sonnet 5.5
+
+▸ Planner   ◂ [Gemini Neon] ▸        1 of 3    Effort    ●━━━━━━━●━━━━━━━◉───────○    high
+  Executor     Gemini Helium         1 of 4    Effort    ●━━━━━━━●━━━━━━━◉───────○    high
+
+Keyboard: ↑/↓ Navigate  ←/→ Planner  tab Next Field  enter Select  esc Go Back
+
+## Row 6 highlighted
+Switch Model
+
+  Search:
+          ────────────────────
+
+  Gemini Neon       (current)
+  Gemini Carbon
+  Gemini Helium
+  Gemini Hydrogen
+  Orchestrator
+> Claude Opus 5.5
+  Claude Sonnet 5.5
+
+  Effort  ◂        ●━━━━━━━━━━━━━━◉──────────────○        ▸
+                  low          medium          high
+            Balanced speed and reasoning quality for most tasks
+
+Keyboard: ↑/↓ Navigate  ←/→ Effort  enter Select  esc Go Back
+
+## Row 7 highlighted
+Switch Model
+
+  Search:
+          ────────────────────
+
+  Gemini Neon       (current)
+  Gemini Carbon
+  Gemini Helium
+  Gemini Hydrogen
+  Orchestrator
+  Claude Opus 5.5
+> Claude Sonnet 5.5
+
+  Effort  ◂        ●━━━━━━━━━━━━━━◉──────────────○        ▸
+                  low          medium          high
+            Balanced speed and reasoning quality for most tasks
+
+Keyboard: ↑/↓ Navigate  ←/→ Effort  enter Select  esc Go Back
+
+## Orchestrator row, Planner field after Right once and twice (Executor line unchanged)
+▸ Planner   ◂ [Gemini Carbon] ▸      2 of 3    Effort    ●━━━━━━━━━━━●━━━━━━━━━━━◉    high
+▸ Planner   ◂ [Claude Opus 5.5] ▸    3 of 3    Effort    ●━━━━━━━━━━━●━━━━━━━━━━━◉    high

@@ -4359,7 +4359,7 @@ providers:
           applicableEntryIds: factoryIds,
         },
       ]);
-      expect(payload.entries.find((entry: { id: string }) => entry.id === 'gpt-5.6-sol'))
+      expect(payload.entries.find((entry: { id: string }) => entry.id === 'gpt-6.2-sol'))
         .toMatchObject({ controlDefaults: { 'codex.reasoning_effort': 'low' } });
     });
   });

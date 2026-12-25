@@ -1,0 +1,129 @@
+{
+  "kind": "cats-catalog-probe-evidence",
+  "schemaVersion": 1,
+  "provider": "antigravity",
+  "backend": "cli",
+  "transport": null,
+  "command": "agy models",
+  "sourceClass": "machine-readable",
+  "cliVersion": "1.6.4",
+  "versionSource": "--version",
+  "observedAt": "2026-12-25T17:07:43.745Z",
+  "host": {
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "accountScope": "The CLI's existing sign-in on the probing machine. No identity is recorded.",
+  "status": "ok",
+  "completeness": {
+    "membership": "complete",
+    "meaning": "The command lists what the picker offers; an absent row still needs picker confirmation before removal."
+  },
+  "authoritativeFor": {
+    "ids": true,
+    "label": false,
+    "efforts": false,
+    "effortDefault": false
+  },
+  "stillNeedsPicker": "A model (default) marker, picker descriptions, picker order, and every field not listed under authoritativeFor still need picker evidence.",
+  "selection": "all 23 rows",
+  "models": [
+    {
+      "id": "gemini-4-neon-high",
+      "label": "Gemini Neon (High)"
+    },
+    {
+      "id": "gemini-4-neon-xhigh",
+      "label": "Gemini Neon (XHigh)"
+    },
+    {
+      "id": "gemini-4-neon-medium",
+      "label": "Gemini Neon (Medium)"
+    },
+    {
+      "id": "gemini-4-neon-low",
+      "label": "Gemini Neon (Low)"
+    },
+    {
+      "id": "gemini-4-carbon-medium",
+      "label": "Gemini Carbon (Medium)"
+    },
+    {
+      "id": "gemini-4-carbon-high",
+      "label": "Gemini Carbon (High)"
+    },
+    {
+      "id": "gemini-4-carbon-low",
+      "label": "Gemini Carbon (Low)"
+    },
+    {
+      "id": "gemini-helium-high",
+      "label": "Gemini Helium (High)"
+    },
+    {
+      "id": "gemini-helium-xhigh",
+      "label": "Gemini Helium (XHigh)"
+    },
+    {
+      "id": "gemini-helium-medium",
+      "label": "Gemini Helium (Medium)"
+    },
+    {
+      "id": "gemini-helium-low",
+      "label": "Gemini Helium (Low)"
+    },
+    {
+      "id": "gemini-4-hydrogen-high",
+      "label": "Gemini Hydrogen (High)"
+    },
+    {
+      "id": "gemini-4-hydrogen-xhigh",
+      "label": "Gemini Hydrogen (XHigh)"
+    },
+    {
+      "id": "gemini-4-hydrogen-medium",
+      "label": "Gemini Hydrogen (Medium)"
+    },
+    {
+      "id": "gemini-4-hydrogen-low",
+      "label": "Gemini Hydrogen (Low)"
+    },
+    {
+      "id": "gemini-pro-orchestrator-neon",
+      "label": "Orchestrator (Neon)"
+    },
+    {
+      "id": "gemini-pro-orchestrator",
+      "label": "Orchestrator (Carbon)"
+    },
+    {
+      "id": "claude-opus-5-5-low",
+      "label": "Claude Opus 5.5 (Low)"
+    },
+    {
+      "id": "claude-opus-5-5-medium",
+      "label": "Claude Opus 5.5 (Medium)"
+    },
+    {
+      "id": "claude-opus-5-5-high",
+      "label": "Claude Opus 5.5 (High)"
+    },
+    {
+      "id": "claude-sonnet-5-5-low",
+      "label": "Claude Sonnet 5.5 (Low)"
+    },
+    {
+      "id": "claude-sonnet-5-5-medium",
+      "label": "Claude Sonnet 5.5 (Medium)"
+    },
+    {
+      "id": "claude-sonnet-5-5-high",
+      "label": "Claude Sonnet 5.5 (High)"
+    }
+  ],
+  "redaction": {
+    "method": "Projected public model fields only; no raw output, account identifier, price, endpoint or login text. String values passed through the skill redaction helper.",
+    "redactions": [],
+    "reviewBeforeCommit": "Check names, paths and provider-specific identifiers by hand; the helper catches only common shapes."
+  }
+}

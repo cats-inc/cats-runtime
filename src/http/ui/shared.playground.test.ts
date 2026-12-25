@@ -337,13 +337,13 @@ describe('shared playground selection helpers', () => {
       .toEqual({ provider: 'auggie', model: custom, modelSelection: null });
   });
 
-  it('initializes Copilot at GPT-5.6 Terra and renders reasoning, context and tier from the first value', () => {
+  it('initializes Copilot at GPT-5.6 Luna and renders reasoning, context and tier from the first value', () => {
     const catsUI = createCatsUI();
     const target = { providerName: 'copilot', backend: 'cli' as const,
       instanceId: 'native', defaultTarget: true };
     const models = getStaticProviderModels(target);
     const { catalog } = buildProviderAdvancedKnowledge(target, {
-      provider: 'copilot', backend: 'cli', instance: 'native', defaultModel: 'gpt-5.6-terra',
+      provider: 'copilot', backend: 'cli', instance: 'native', defaultModel: 'gpt-5.6-luna',
       source: 'static', cache: null, models, warnings: [],
     }, { snapshot: createCatalogSnapshot(readFileSync(new URL('../../../config/curated-model-catalogs.yaml.example', import.meta.url), 'utf8')) });
     const html = readFileSync(new URL('./pages/playground.html', import.meta.url), 'utf8');
@@ -355,10 +355,10 @@ describe('shared playground selection helpers', () => {
     vm.createContext(context);
     vm.runInContext(html.slice(start, end), context);
     expect(models).toHaveLength(16);
-    expect(models.filter(model => model.default).map(model => model.id)).toEqual(['gpt-5.6-terra']);
+    expect(models.filter(model => model.default).map(model => model.id)).toEqual(['gpt-5.6-luna']);
     const input = { provider: 'copilot', selectableProviders: ['copilot'], providerOrder: ['copilot'],
       advancedCatalogs: { copilot: catalog } };
-    expect(catsUI.normalizePlaygroundAgentSelection(input).modelSelection.entryId).toBe('gpt-5.6-terra');
+    expect(catsUI.normalizePlaygroundAgentSelection(input).modelSelection.entryId).toBe('gpt-5.6-luna');
     const rendered: Record<string, Array<[string, string]>> = {};
     for (const entry of catalog.entries) {
       context.entryId = entry.id;
@@ -371,10 +371,11 @@ describe('shared playground selection helpers', () => {
     expect(rendered).toMatchObject({
       auto: [['balance', 'Standard']],
       'gpt-6.1-terra': [['low', 'Low'], ['default', '272K']],
-      'gpt-5.6-terra': [['none', 'None'], ['default', '272K']],
+      'gpt-5.6-luna': [['none', 'None'], ['default', '200K']],
+      'mai-code-2': [['low', 'Low']],
       'claude-sonnet-5': [['low', 'Low'], ['default', '200K']],
       'claude-haiku-5.5': [['low', 'Low'], ['default', '100K']],
-      'gemini-3.8-flash': [['low', 'Low'], ['default', '200K']],
+      'gemini-helium': [['minimal', 'Minimal']],
       'claude-haiku-4.5': [],
     });
     expect(catsUI.normalizePlaygroundAgentSelection({ ...input, modelSelection: {
@@ -681,20 +682,20 @@ describe('shared playground selection helpers', () => {
       div: { querySelector: () => controls }, catalog, entryId: '' };
     vm.createContext(context);
     vm.runInContext(html.slice(start, end), context);
-    expect(catsUI.getAdvancedCatalogDefaultEntryId(catalog)).toBe('gemini-4-argon-low');
+    expect(catsUI.getAdvancedCatalogDefaultEntryId(catalog)).toBe('gemini-4-neon-low');
     for (const entry of catalog.entries) {
       context.entryId = entry.id;
       vm.runInContext('renderAgentModelControls(div, catalog, entryId, "")', context);
       expect(controls.innerHTML).not.toMatch(/default/i);
       const values = [...controls.innerHTML.matchAll(/<option value="([^"]+)"/g)].map((match) => match[1]);
-      if (entry.id.includes('hydrogen')) expect(values).toEqual(['low', 'medium', 'high', 'xhigh']);
-      else if (entry.id.includes('flash') || entry.id.includes('argon') || entry.id.startsWith('claude-')) {
+      if (/neon-low|helium|hydrogen/.test(entry.id)) expect(values).toEqual(['low', 'medium', 'high', 'xhigh']);
+      else if (entry.id.includes('carbon') || entry.id.startsWith('claude-')) {
         expect(values).toEqual(['low', 'medium', 'high']);
       } else expect(values).toEqual([]);
       if (values.length) expect(controls.innerHTML).toContain('<option value="low" selected>low</option>');
     }
     expect(catsUI.normalizePlaygroundAgentSelection({
-      provider: 'antigravity', modelSelection: { entryId: 'gemini-3.8-flash-low',
+      provider: 'antigravity', modelSelection: { entryId: 'gemini-4-carbon-low',
         entryMode: 'explicit', controls: { 'antigravity.effort': 'high' } },
       selectableProviders: ['antigravity'], providerOrder: ['antigravity'],
       advancedCatalogs: { antigravity: catalog },

@@ -1,0 +1,837 @@
+{
+  "observedOn": "2026-12-26",
+  "observedWindow": "UTC+8; picker helper 01:12:10-01:14:12, row status until 01:15:34",
+  "sourceClass": "interactive-picker",
+  "command": "/model and session-only /status",
+  "version": "2.1.358",
+  "accountScope": "Existing signed-in Claude subscription (banner: Claude Ultra) on native Windows 11; no identity retained.",
+  "completeness": "complete: Default sentinel plus fourteen explicit models (four above an unnumbered More models group row, ten inside it after expanding it with the Enter its footer names), each effort range/default and each explicit row status.",
+  "launch": "--safe-mode from an already trusted folder, with inherited agent and terminal variables cleared. No prompt was submitted.",
+  "groupRow": {
+    "label": "More models",
+    "rowsInside": "6-15",
+    "note": "Expanded once before the capture; the helper stepped over the expanded row. Expanding saved nothing (settings.json kept its SHA-256)."
+  },
+  "footerNote": "2.1.358 writes its footers in lower case with \"↑/↓ to navigate\" first; both Claude helpers accept the old and new forms.",
+  "settings": "~/.claude/settings.json kept its prelaunch SHA-256 through the picker, the session-only row status and /exit.",
+  "capture": {
+    "CapturedModels": [
+      {
+        "Index": 1,
+        "Label": "Default (recommended)",
+        "Current": false,
+        "Description": "Opus 5.6 · For complex work and everyday tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort (default) ←/→ to adjust",
+            "Level": "Medium",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          }
+        ]
+      },
+      {
+        "Index": 2,
+        "Label": "Opus 5.6",
+        "Current": true,
+        "Description": "For complex work and everyday tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort (default) ←/→ to adjust",
+            "Level": "Medium",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 3,
+        "Label": "Fable 5.2",
+        "Current": false,
+        "Description": "For your toughest challenges",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort (default) ←/→ to adjust",
+            "Level": "Medium",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 4,
+        "Label": "Sonnet 5.6",
+        "Current": false,
+        "Description": "Most efficient for simpler tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort (default) ←/→ to adjust",
+            "Level": "Medium",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 5,
+        "Label": "Haiku 5.5",
+        "Current": false,
+        "Description": "Fastest for quick answers",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort (default) ←/→ to adjust",
+            "Level": "Medium",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 6,
+        "Label": "Opus 5.5",
+        "Current": false,
+        "Description": "For complex work and everyday tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort (default) ←/→ to adjust",
+            "Level": "Medium",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 7,
+        "Label": "Sonnet 5.5",
+        "Current": false,
+        "Description": "Most efficient for simpler tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort (default) ←/→ to adjust",
+            "Level": "Medium",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 8,
+        "Label": "Fable 5.1",
+        "Current": false,
+        "Description": "For your toughest challenges",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort ←/→ to adjust",
+            "Level": "Medium",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort (default) ←/→ to adjust",
+            "Level": "High",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 9,
+        "Label": "Haiku 4.5",
+        "Current": false,
+        "Description": "Fastest for quick answers",
+        "Unsupported": true,
+        "CycleComplete": true,
+        "Shape": "none",
+        "Order": [],
+        "EffortCycle": [
+          {
+            "Line": "○ Effort not supported for Haiku 4.5",
+            "Level": null,
+            "Default": false,
+            "Detail": []
+          }
+        ]
+      },
+      {
+        "Index": 10,
+        "Label": "Sonnet 5",
+        "Current": false,
+        "Description": "Most efficient for simpler tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort ←/→ to adjust",
+            "Level": "Medium",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort (default) ←/→ to adjust",
+            "Level": "High",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 11,
+        "Label": "Opus 5",
+        "Current": false,
+        "Description": "For complex work and everyday tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort ←/→ to adjust",
+            "Level": "Medium",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort (default) ←/→ to adjust",
+            "Level": "High",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 12,
+        "Label": "Fable 5",
+        "Current": false,
+        "Description": "For your toughest challenges",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort ←/→ to adjust",
+            "Level": "Medium",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort (default) ←/→ to adjust",
+            "Level": "High",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 13,
+        "Label": "Opus 4.8",
+        "Current": false,
+        "Description": "For complex work and everyday tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort ←/→ to adjust",
+            "Level": "Medium",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort (default) ←/→ to adjust",
+            "Level": "High",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 14,
+        "Label": "Opus 4.7",
+        "Current": false,
+        "Description": "For complex work and everyday tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "xHigh",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort ←/→ to adjust",
+            "Level": "Medium",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort ←/→ to adjust",
+            "Level": "High",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◉ xHigh effort (default) ←/→ to adjust",
+            "Level": "xHigh",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      },
+      {
+        "Index": 15,
+        "Label": "Opus 4.6",
+        "Current": false,
+        "Description": "For complex work and everyday tasks",
+        "Unsupported": false,
+        "CycleComplete": true,
+        "Shape": "linear",
+        "Order": [
+          "Low",
+          "Medium",
+          "High",
+          "Max"
+        ],
+        "EffortCycle": [
+          {
+            "Line": "○ Low effort ←/→ to adjust",
+            "Level": "Low",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "◐ Medium effort ←/→ to adjust",
+            "Level": "Medium",
+            "Default": false,
+            "Detail": []
+          },
+          {
+            "Line": "● High effort (default) ←/→ to adjust",
+            "Level": "High",
+            "Default": true,
+            "Detail": []
+          },
+          {
+            "Line": "◈ Max effort ←/→ to adjust",
+            "Level": "Max",
+            "Default": false,
+            "Detail": [
+              "May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks."
+            ]
+          }
+        ]
+      }
+    ],
+    "TextCaptures": 87,
+    "Screenshots": 0,
+    "ConfigUnchanged": true,
+    "Scope": "visible Windows Terminal picker; aliases and account completeness require independent evidence",
+    "Completeness": "Effort Order is linear (lowest first) or the Right-key cycle from each row's starting level; reconcile with screenshots"
+  },
+  "status": [
+    {
+      "Row": 2,
+      "Label": "Opus 5.6",
+      "Confirmation": "Set model to Opus 5.6 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "opus (claude-opus-5-6)"
+    },
+    {
+      "Row": 3,
+      "Label": "Fable 5.2",
+      "Confirmation": "Set model to Fable 5.2 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "fable (claude-fable-5-2)"
+    },
+    {
+      "Row": 4,
+      "Label": "Sonnet 5.6",
+      "Confirmation": "Set model to Sonnet 5.6 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "sonnet (claude-sonnet-5-6)"
+    },
+    {
+      "Row": 5,
+      "Label": "Haiku 5.5",
+      "Confirmation": "Set model to Haiku 5.5 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "haiku (claude-haiku-5-5) · claude-sonnet-5-6 in plan mode"
+    },
+    {
+      "Row": 6,
+      "Label": "Opus 5.5",
+      "Confirmation": "Set model to Opus 5.5 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-opus-5-5"
+    },
+    {
+      "Row": 7,
+      "Label": "Sonnet 5.5",
+      "Confirmation": "Set model to Sonnet 5.5 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-sonnet-5-5"
+    },
+    {
+      "Row": 8,
+      "Label": "Fable 5.1",
+      "Confirmation": "Set model to Fable 5.1 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-fable-5-1"
+    },
+    {
+      "Row": 9,
+      "Label": "Haiku 4.5",
+      "Confirmation": "Set model to Haiku 4.5 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-haiku-4-5-20251001"
+    },
+    {
+      "Row": 10,
+      "Label": "Sonnet 5",
+      "Confirmation": "Set model to Sonnet 5 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-sonnet-5"
+    },
+    {
+      "Row": 11,
+      "Label": "Opus 5",
+      "Confirmation": "Set model to Opus 5 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-opus-5"
+    },
+    {
+      "Row": 12,
+      "Label": "Fable 5",
+      "Confirmation": "Set model to Fable 5 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-fable-5"
+    },
+    {
+      "Row": 13,
+      "Label": "Opus 4.8",
+      "Confirmation": "Set model to Opus 4.8 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-opus-4-8"
+    },
+    {
+      "Row": 14,
+      "Label": "Opus 4.7",
+      "Confirmation": "Set model to Opus 4.7 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-opus-4-7"
+    },
+    {
+      "Row": 15,
+      "Label": "Opus 4.6",
+      "Confirmation": "Set model to Opus 4.6 for this session only",
+      "Version": "2.1.358",
+      "StatusModel": "claude-opus-4-6"
+    }
+  ]
+}

@@ -4,8 +4,8 @@ catalogs:
     backend: cli
     selection_mode: full
     source_cli: Claude
-    cli_version: 2.1.325
-    last_updated: 2026-11-16
+    cli_version: 2.1.358
+    last_updated: 2026-12-26
     notes:
       - Model list, every model's effort line and every row's value re-read 2026-10-03 by an
         agent-operated capture of the Claude Code 2.1.288 `/model` picker (Windows UI Automation
@@ -104,22 +104,42 @@ catalogs:
         Fable 5.1's description changed. Settings hash remained unchanged. Evidence:
         docs/research/fixtures/claude-2.1.325/model-picker.agent-capture.2026-11-16.redacted.json.
         Research: docs/research/2026-11-16-eight-cli-catalog-refresh.md."
+      - "Refreshed 2026-12-26 from Claude Code 2.1.358 by an agent-operated /model capture (--safe-mode,
+        the same subscription sign-in) with a session-only /status read of rows 2-15; settings.json kept
+        its hash. The picker shows Default, Opus 5.6 (new), Fable 5.2, Sonnet 5.6 (new) and Haiku 5.5,
+        then the More models group with Opus 5.5, Sonnet 5.5, Fable 5.1, Haiku 4.5, Sonnet 5, Opus 5,
+        Fable 5, Opus 4.8, Opus 4.7 and Opus 4.6; Cats keeps the operator's flat picker order. `opus` and
+        `sonnet` now resolve to claude-opus-5-6 and claude-sonnet-5-6 (since 2.1.354, per Claude
+        Code's own changelog), so those
+        entries keep their ids and executions and take the 5.6 labels, and Opus 5.5 and Sonnet 5.5 are
+        new entries under their full ids, as on earlier alias moves. Both 5.6 rows offer Low to Max with
+        (default) Medium. Sonnet 4.6 is gone from the picker, and the CLI's own account model catalog
+        marks it deprecated and disabled; the operator confirmed removing it on 2026-12-26, and it stays
+        reachable as the custom model string claude-sonnet-4-6. Every other row keeps its label, effort
+        range, (default) level and /status value. That account catalog agrees on every id, label, effort
+        list and default; it also gives max_input_tokens 1000000 for every row except Haiku 4.5 (200000),
+        but that is the model's limit rather than an observed session window, so no limit is added.
+        Evidence:
+        docs/research/fixtures/claude-2.1.358/model-picker.agent-capture.2026-12-26.redacted.json and
+        docs/research/fixtures/claude-2.1.358/model-catalog.2026-12-26.redacted.json. Research:
+        docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
       - default: true
         id: opus
-        label: Opus 5.5
+        label: Opus 5.6
         capabilityTags:
           - tool_use
           - reasoning
         notes:
           - "Picker description: For complex work and everyday tasks"
-          - The Default (recommended) row describes Opus 5.5 - best for everyday, complex tasks, with the same effort cycle and Medium default.
-          - Executes `opus` as the picker row does; `/status` showed claude-opus-5-5 without a `[1m]` suffix on 2.1.285. The 2.1.283 release notes say Opus already has a 1M context window, but no limit was observed, so none is recorded. The earlier `opus[1m]` execution and 1M label ended on 2026-09-26 by operator decision.
+          - The Default (recommended) row describes Opus 5.6, with the same effort range and Medium default.
+          - "`opus` resolves to claude-opus-5-6 on 2.1.358, as the Opus 5.6 picker row sets it (/status: opus (claude-opus-5-6)). It resolved to claude-opus-5-5 through 2.1.325, when this entry was labelled Opus 5.5; that model now has its own entry. The earlier `opus[1m]` execution and 1M label ended on 2026-09-26 by operator decision."
         source_names:
           - Opus
           - Opus 5 with 1M context
           - Opus 5.5 with 1M context
           - Opus 5.5
+          - Opus 5.6
         execution:
           model: opus
         controls:
@@ -152,7 +172,7 @@ catalogs:
         label: Fable 5.2
         notes:
           - "Picker description: For your toughest challenges"
-          - "New on 2.1.325 (the 2.1.321 release notes add Claude Fable 5.2 as the default Fable model). The row sets the `fable` alias, which /status resolves to claude-fable-5-2. As for Fable 5.1 (operator decision of 2026-10-03, applied again on 2026-11-16), the entry runs the full id so its label always matches the model that runs."
+          - New on 2.1.325 (the 2.1.321 release notes add Claude Fable 5.2 as the default Fable model). The row sets the `fable` alias, which /status resolves to claude-fable-5-2. As for Fable 5.1 (operator decision of 2026-10-03, applied again on 2026-11-16), the entry runs the full id so its label always matches the model that runs.
         source_names:
           - Fable 5.2
         execution:
@@ -180,16 +200,17 @@ catalogs:
             default: medium
       - default: false
         id: sonnet
-        label: Sonnet 5.5
+        label: Sonnet 5.6
         capabilityTags:
           - tool_use
         notes:
           - "Picker description: Most efficient for simpler tasks"
-          - "`sonnet` resolves to claude-sonnet-5-5 on 2.1.285, as the Sonnet 5.5 picker row sets it. It resolved to claude-sonnet-5 on 2.1.282, when this entry was labelled Sonnet 5. The 1M `sonnet[1m]` alias is not offered by the picker and is not used here."
+          - "`sonnet` resolves to claude-sonnet-5-6 on 2.1.358, as the Sonnet 5.6 picker row sets it (/status: sonnet (claude-sonnet-5-6)). It resolved to claude-sonnet-5-5 through 2.1.325, when this entry was labelled Sonnet 5.5; that model now has its own entry. The 1M `sonnet[1m]` alias is not offered by the picker and is not used here."
         source_names:
           - Sonnet
           - Sonnet 5
           - Sonnet 5.5
+          - Sonnet 5.6
         execution:
           model: sonnet
         controls:
@@ -226,6 +247,7 @@ catalogs:
         notes:
           - "Picker description: Fastest for quick answers"
           - "`haiku` resolves to claude-haiku-5-5 on 2.1.296, as the Haiku 5.5 picker row sets it (/status: haiku (claude-haiku-5-5)). It resolved to claude-haiku-4-5-20251001 through 2.1.288, when this entry was labelled Haiku 4.5; that model now has its own entry. The 200000 context limit described Haiku 4.5 and moved with it."
+          - "On 2.1.358 /status reads haiku (claude-haiku-5-5) · claude-sonnet-5-6 in plan mode: an interactive plan-mode turn on this row runs Sonnet 5.6."
         source_names:
           - Haiku
           - Haiku 4.5
@@ -258,13 +280,88 @@ catalogs:
               - reasoning_intensity
             default: medium
       - default: false
+        id: claude-opus-5-5
+        label: Opus 5.5
+        capabilityTags:
+          - tool_use
+          - reasoning
+        notes:
+          - "Picker description: For complex work and everyday tasks"
+          - "New entry on 2.1.358, in the More models group. The row sets its full id (/status: claude-opus-5-5); the `opus` entry ran this model until Claude Code 2.1.354 moved the alias to 5.6."
+        source_names:
+          - Opus 5.5
+        execution:
+          model: claude-opus-5-5
+        controls:
+          - key: claude.reasoning_effort
+            label: Reasoning effort
+            description: Controls Claude Code effort for supported models.
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+                description: Quick, straightforward implementation with minimal overhead
+              - value: medium
+                label: Medium
+                description: Balanced approach with standard implementation and testing
+              - value: high
+                label: High
+                description: Comprehensive implementation with extensive testing and documentation
+              - value: xhigh
+                label: xHigh
+                description: Deeper reasoning than high, just below maximum (on supported models)
+              - value: max
+                label: Max
+                description: Maximum capability with deepest reasoning. May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks.
+            semanticTags:
+              - reasoning_intensity
+            default: medium
+      - default: false
+        id: claude-sonnet-5-5
+        label: Sonnet 5.5
+        capabilityTags:
+          - tool_use
+        notes:
+          - "Picker description: Most efficient for simpler tasks"
+          - "New entry on 2.1.358, in the More models group. The row sets its full id (/status: claude-sonnet-5-5); the `sonnet` entry ran this model until Claude Code 2.1.354 moved the alias to 5.6."
+        source_names:
+          - Sonnet 5.5
+        execution:
+          model: claude-sonnet-5-5
+        controls:
+          - key: claude.reasoning_effort
+            label: Reasoning effort
+            description: Controls Claude Code effort for supported models.
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+                description: Quick, straightforward implementation with minimal overhead
+              - value: medium
+                label: Medium
+                description: Balanced approach with standard implementation and testing
+              - value: high
+                label: High
+                description: Comprehensive implementation with extensive testing and documentation
+              - value: xhigh
+                label: xHigh
+                description: Deeper reasoning than high, just below maximum (on supported models)
+              - value: max
+                label: Max
+                description: May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks.
+            semanticTags:
+              - reasoning_intensity
+            default: medium
+      - default: false
         id: fable
         label: Fable 5.1
         capabilityTags:
           - tool_use
           - reasoning
         notes:
-          - "Picker description: Most capable for your hardest and longest-running tasks (2.1.325; it read For your toughest challenges through 2.1.316)"
+          - "Picker description: For your toughest challenges"
           - Executes `claude-fable-5-1`, the value the picker row set on 2.1.282; the operator chose it over the `fable` alias. On 2.1.288 the row sets `fable` (claude-fable-5-1); the operator kept `claude-fable-5-1` on 2026-10-03.
           - On 2.1.325 this row sits under More models and sets `claude-fable-5-1`; the `fable` alias moved to claude-fable-5-2, which the Fable 5.2 entry runs.
         source_names:
@@ -317,7 +414,7 @@ catalogs:
         id: claude-sonnet-5
         label: Sonnet 5
         notes:
-          - "Picker description: Efficient for routine tasks"
+          - "Picker description: Most efficient for simpler tasks"
           - Executes `claude-sonnet-5`, the value the picker row sets on 2.1.285. Before 2026-09-30 Cats reached this model through the `sonnet` entry.
         source_names:
           - Sonnet 5
@@ -348,7 +445,7 @@ catalogs:
         id: claude-opus-5
         label: Opus 5
         notes:
-          - "Picker description: Best for everyday, complex tasks"
+          - "Picker description: For complex work and everyday tasks"
         source_names:
           - Opus 5
         execution:
@@ -378,7 +475,7 @@ catalogs:
         id: claude-fable-5
         label: Fable 5
         notes:
-          - "Picker description: Most capable for your hardest and longest-running tasks"
+          - "Picker description: For your toughest challenges"
         source_names:
           - Fable 5
         execution:
@@ -408,7 +505,7 @@ catalogs:
         id: claude-opus-4-8
         label: Opus 4.8
         notes:
-          - "Picker description: Best for everyday, complex tasks"
+          - "Picker description: For complex work and everyday tasks"
         source_names:
           - Opus 4.8
         execution:
@@ -438,7 +535,7 @@ catalogs:
         id: claude-opus-4-7
         label: Opus 4.7
         notes:
-          - "Picker description: Best for everyday, complex tasks"
+          - "Picker description: For complex work and everyday tasks"
         source_names:
           - Opus 4.7
         execution:
@@ -468,7 +565,7 @@ catalogs:
         id: claude-opus-4-6
         label: Opus 4.6
         notes:
-          - "Picker description: Best for everyday, complex tasks"
+          - "Picker description: For complex work and everyday tasks"
           - The picker offers no xHigh for this model.
         source_names:
           - Opus 4.6
@@ -493,41 +590,12 @@ catalogs:
             semanticTags:
               - reasoning_intensity
             default: high
-      - default: false
-        id: claude-sonnet-4-6
-        label: Sonnet 4.6
-        notes:
-          - "Picker description: Efficient for routine tasks"
-          - The picker offers no xHigh for this model.
-        source_names:
-          - Sonnet 4.6
-        execution:
-          model: claude-sonnet-4-6
-        controls:
-          - key: claude.reasoning_effort
-            label: Reasoning effort
-            description: Controls Claude Code effort for supported models.
-            kind: enum
-            scope: both
-            values:
-              - value: low
-                label: Low
-              - value: medium
-                label: Medium
-              - value: high
-                label: High
-              - value: max
-                label: Max
-                description: May use excessive tokens resulting in long response times or overthinking. Use sparingly for the hardest tasks.
-            semanticTags:
-              - reasoning_intensity
-            default: high
   - provider: codex
     backend: cli
     selection_mode: full
     source_cli: Codex
-    cli_version: 0.167.2
-    last_updated: 2026-11-16
+    cli_version: 0.180.0
+    last_updated: 2026-12-26
     notes:
       - Complete visible model list and every per-model reasoning/advanced menu captured on 2026-10-01
         Asia/Taipei (2026-09-30 UTC) from Codex CLI 0.159.2 in Windows Terminal using UI Automation
@@ -580,14 +648,190 @@ catalogs:
         (default) marker, descriptions) keep their earlier provenance. Evidence:
         docs/research/fixtures/codex-0.167.2/model-list-2026-11-16.probe.redacted.json. Research:
         docs/research/2026-11-16-eight-cli-catalog-refresh.md."
+      - "Refreshed 2026-12-26 from Codex CLI 0.180.0 by an agent-operated /model capture with every
+        reasoning and More reasoning menu, matched to complete `codex debug models`. The picker shows
+        nine rows: GPT-6.3 Astra, GPT-6.2 Astra and GPT-6.2 Sol (new), GPT-6.1 Terra, GPT-6.1 Sol, GPT-6
+        Astra, GPT-6 Sol, GPT-6 Luna and GPT-5.6 Luna; rows follow that order. It now writes every label
+        with a space (GPT-6.1 Sol, was GPT-6.1-Sol) while debug models keeps the hyphen, except on
+        GPT-6.1 Terra, which has a space in both, so labels follow
+        the picker and the earlier spelling stays in source_names. GPT-6.3 Astra adds a Persistent level
+        (Keep working on long-running tasks) on the main menu after Extra high; Max and Ultra under More
+        reasoning stay flattened last. Context windows are 500000 for GPT-6.2 Sol, GPT-6.1 Terra and
+        GPT-6.1 Sol and 272000 for the others. GPT-5.6-Sol and GPT-5.6-Terra are gone from the picker and
+        `codex debug models` now marks them visibility=hide; the operator confirmed removing them on
+        2026-12-26, and they stay reachable as the custom model strings gpt-5.6-sol and gpt-5.6-terra. No
+        model row shows (default); GPT-5.6 Luna was (current) through --model, which would mask that
+        marker on its own row only. Existing effort ranges, effort defaults and limits are unchanged.
+        Persistent was not run. Evidence:
+        docs/research/fixtures/codex-0.180.0/picker.agent-capture.2026-12-26.redacted.txt and
+        docs/research/fixtures/codex-0.180.0/model-list-2026-12-26.probe.redacted.json. Research:
+        docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
       - default: false
-        id: gpt-6.1-sol
-        label: GPT-6.1-Sol
+        id: gpt-6.3-astra
+        label: GPT-6.3 Astra
+        limits:
+          contextWindowTokens: 272000
+        notes:
+          - Our most capable and intuitive model.
+        source_names:
+          - GPT-6.3-Astra
+        execution:
+          model: gpt-6.3-astra
+        controls:
+          - key: codex.reasoning_effort
+            label: Reasoning effort
+            description: Controls Codex CLI reasoning depth for supported models.
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+                description: Fast responses with lighter reasoning
+              - value: medium
+                label: Medium
+                description: Balances speed and reasoning depth for everyday tasks
+              - value: high
+                label: High
+                description: Greater reasoning depth for complex problems
+              - value: xhigh
+                label: Extra high
+                description: Extra high reasoning depth for complex problems
+              - value: persistent
+                label: Persistent
+                description: Keep working on long-running tasks
+              - value: max
+                label: Max
+                description: For difficult problems when quality matters more than speed · higher usage
+              - value: ultra
+                label: Ultra
+                description: For demanding work using multiple agents · highest usage
+            semanticTags:
+              - reasoning_intensity
+            default: medium
+      - default: false
+        id: gpt-6.2-astra
+        label: GPT-6.2 Astra
+        limits:
+          contextWindowTokens: 272000
+        notes:
+          - Previous generation model for complex coding and professional work.
+        source_names:
+          - GPT-6.2-Astra
+        execution:
+          model: gpt-6.2-astra
+        controls:
+          - key: codex.reasoning_effort
+            label: Reasoning effort
+            description: Controls Codex CLI reasoning depth for supported models.
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+                description: Fast responses with lighter reasoning
+              - value: medium
+                label: Medium
+                description: Balances speed and reasoning depth for everyday tasks
+              - value: high
+                label: High
+                description: Greater reasoning depth for complex problems
+              - value: xhigh
+                label: Extra high
+                description: Extra high reasoning depth for complex problems
+              - value: max
+                label: Max
+                description: For difficult problems when quality matters more than speed · higher usage
+              - value: ultra
+                label: Ultra
+                description: For demanding work using multiple agents · highest usage
+            semanticTags:
+              - reasoning_intensity
+            default: low
+      - default: false
+        id: gpt-6.2-sol
+        label: GPT-6.2 Sol
         limits:
           contextWindowTokens: 500000
         notes:
-          - Latest workhorse model for coding and everyday work.
+          - Fast, go-to model for coding and everyday work.
+        source_names:
+          - GPT-6.2-Sol
+        execution:
+          model: gpt-6.2-sol
+        controls:
+          - key: codex.reasoning_effort
+            label: Reasoning effort
+            description: Controls Codex CLI reasoning depth for supported models.
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+                description: Fast responses with lighter reasoning
+              - value: medium
+                label: Medium
+                description: Balances speed and reasoning depth for everyday tasks
+              - value: high
+                label: High
+                description: Greater reasoning depth for complex problems
+              - value: xhigh
+                label: Extra high
+                description: Extra high reasoning depth for complex problems
+              - value: max
+                label: Max
+                description: For difficult problems when quality matters more than speed · higher usage
+              - value: ultra
+                label: Ultra
+                description: For demanding work using multiple agents · highest usage
+            semanticTags:
+              - reasoning_intensity
+            default: low
+      - id: gpt-6.1-terra
+        label: GPT-6.1 Terra
+        limits:
+          contextWindowTokens: 500000
+        notes:
+          - Efficient model that excels at visual understanding and computer use.
+          - "2026-11-01: Codex 0.166.0 lists Terra third. Its reasoning picker shows Low (default), Medium, High, Extra high; More reasoning contains Max and Ultra. The previously approved flat effort projection is retained; navigation and usage warning remain in the evidence. Raw ID, effort tokens/default and 500000 context come from account-resolved debug models. Evidence: docs/research/fixtures/codex-0.166.0/terra-picker.2026-11-01.redacted.txt"
+        execution:
+          model: gpt-6.1-terra
+        controls:
+          - key: codex.reasoning_effort
+            label: Reasoning effort
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+                description: Fast responses with lighter reasoning
+              - value: medium
+                label: Medium
+                description: Balances speed and reasoning depth for everyday tasks
+              - value: high
+                label: High
+                description: Greater reasoning depth for complex problems
+              - value: xhigh
+                label: Extra high
+                description: Extra high reasoning depth for complex problems
+              - value: max
+                label: Max
+                description: For difficult problems when quality matters more than speed · higher usage
+              - value: ultra
+                label: Ultra
+                description: For demanding work using multiple agents · highest usage
+            default: low
+            semanticTags:
+              - reasoning_intensity
+      - default: false
+        id: gpt-6.1-sol
+        label: GPT-6.1 Sol
+        limits:
+          contextWindowTokens: 500000
+        notes:
+          - Previous generation model for coding and everyday work.
+        source_names:
+          - GPT-6.1-Sol
         execution:
           model: gpt-6.1-sol
         controls:
@@ -620,13 +864,16 @@ catalogs:
             default: low
       - default: false
         id: gpt-6-astra
-        label: GPT-6-Astra
+        label: GPT-6 Astra
         capabilityTags:
           - tool_use
+        limits:
+          contextWindowTokens: 272000
         notes:
-          - Frontier intelligence for the most demanding work.
+          - Previous generation model for complex coding and professional work.
         source_names:
           - gpt-6-astra
+          - GPT-6-Astra
         execution:
           model: gpt-6-astra
         controls:
@@ -657,51 +904,15 @@ catalogs:
             semanticTags:
               - reasoning_intensity
             default: medium
-        limits:
-          contextWindowTokens: 272000
-      - id: gpt-6.1-terra
-        label: GPT-6.1 Terra
-        execution:
-          model: gpt-6.1-terra
-        controls:
-          - key: codex.reasoning_effort
-            label: Reasoning effort
-            kind: enum
-            scope: both
-            values:
-              - value: low
-                label: Low
-                description: Fast responses with lighter reasoning
-              - value: medium
-                label: Medium
-                description: Balances speed and reasoning depth for everyday tasks
-              - value: high
-                label: High
-                description: Greater reasoning depth for complex problems
-              - value: xhigh
-                label: Extra high
-                description: Extra high reasoning depth for complex problems
-              - value: max
-                label: Max
-                description: For difficult problems when quality matters more than speed · higher usage
-              - value: ultra
-                label: Ultra
-                description: For demanding work using multiple agents · highest usage
-            default: low
-            semanticTags:
-              - reasoning_intensity
-        limits:
-          contextWindowTokens: 500000
-        notes:
-          - "Picker description: GPT-6.1 Terra Codex model."
-          - "2026-11-01: Codex 0.166.0 lists Terra third. Its reasoning picker shows Low (default), Medium, High, Extra high; More reasoning contains Max and Ultra. The previously approved flat effort projection is retained; navigation and usage warning remain in the evidence. Raw ID, effort tokens/default and 500000 context come from account-resolved debug models. Evidence: docs/research/fixtures/codex-0.166.0/terra-picker.2026-11-01.redacted.txt"
       - default: false
         id: gpt-6-sol
-        label: GPT-6-Sol
+        label: GPT-6 Sol
         limits:
           contextWindowTokens: 272000
         notes:
-          - Previous generation workhorse model.
+          - Legacy model for coding and everyday work.
+        source_names:
+          - GPT-6-Sol
         execution:
           model: gpt-6-sol
         controls:
@@ -734,11 +945,13 @@ catalogs:
             default: medium
       - default: false
         id: gpt-6-luna
-        label: GPT-6-Luna
+        label: GPT-6 Luna
         limits:
           contextWindowTokens: 272000
         notes:
           - Fast and affordable model for easier tasks.
+        source_names:
+          - GPT-6-Luna
         execution:
           model: gpt-6-luna
         controls:
@@ -767,98 +980,17 @@ catalogs:
               - reasoning_intensity
             default: medium
       - default: false
-        id: gpt-5.6-sol
-        label: GPT-5.6-Sol
-        capabilityTags:
-          - tool_use
-        limits:
-          contextWindowTokens: 272000
-        notes:
-          - Older generation workhorse model.
-        source_names:
-          - gpt-5.6-sol
-        execution:
-          model: gpt-5.6-sol
-        controls:
-          - key: codex.reasoning_effort
-            label: Reasoning effort
-            description: Controls Codex CLI reasoning depth for supported models.
-            kind: enum
-            scope: both
-            values:
-              - value: low
-                label: Low
-                description: Fast responses with lighter reasoning
-              - value: medium
-                label: Medium
-                description: Balances speed and reasoning depth for everyday tasks
-              - value: high
-                label: High
-                description: Greater reasoning depth for complex problems
-              - value: xhigh
-                label: Extra high
-                description: Extra high reasoning depth for complex problems
-              - value: max
-                label: Max
-                description: For difficult problems when quality matters more than speed · higher usage
-              - value: ultra
-                label: Ultra
-                description: For demanding work using multiple agents · highest usage
-            semanticTags:
-              - reasoning_intensity
-            default: low
-      - default: false
-        id: gpt-5.6-terra
-        label: GPT-5.6-Terra
-        capabilityTags:
-          - tool_use
-        limits:
-          contextWindowTokens: 272000
-        notes:
-          - Older balanced model for straightforward work.
-        source_names:
-          - gpt-5.6-terra
-        execution:
-          model: gpt-5.6-terra
-        controls:
-          - key: codex.reasoning_effort
-            label: Reasoning effort
-            description: Controls Codex CLI reasoning depth for supported models.
-            kind: enum
-            scope: both
-            values:
-              - value: low
-                label: Low
-                description: Fast responses with lighter reasoning
-              - value: medium
-                label: Medium
-                description: Balances speed and reasoning depth for everyday tasks
-              - value: high
-                label: High
-                description: Greater reasoning depth for complex problems
-              - value: xhigh
-                label: Extra high
-                description: Extra high reasoning depth for complex problems
-              - value: max
-                label: Max
-                description: For difficult problems when quality matters more than speed · higher usage
-              - value: ultra
-                label: Ultra
-                description: For demanding work using multiple agents · highest usage
-            semanticTags:
-              - reasoning_intensity
-            default: medium
-      - default: false
         id: gpt-5.6-luna
-        label: GPT-5.6-Luna
+        label: GPT-5.6 Luna
         capabilityTags:
           - tool_use
         limits:
           contextWindowTokens: 272000
         notes:
-          - Older fast and efficient model.
+          - Legacy fast model for simpler tasks.
         source_names:
           - gpt-5.6-luna
+          - GPT-5.6-Luna
         execution:
           model: gpt-5.6-luna
         controls:
@@ -890,8 +1022,8 @@ catalogs:
     backend: cli
     selection_mode: full
     source_cli: Antigravity
-    cli_version: 1.5.9
-    last_updated: 2026-11-16
+    cli_version: 1.6.4
+    last_updated: 2026-12-26
     notes:
       - Complete operator-supplied /model picker and all per-model effort screens on Antigravity CLI
         1.2.3, observed 2026-09-16; account scope is the operator's CLI.
@@ -934,21 +1066,73 @@ catalogs:
         docs/research/fixtures/antigravity-1.5.9/model-picker.agent-capture.2026-11-16.redacted.txt and
         docs/research/fixtures/antigravity-1.5.9/model-list-2026-11-16.probe.redacted.json. Research:
         docs/research/2026-11-16-eight-cli-catalog-refresh.md."
+      - "Refreshed 2026-12-26 from agy 1.6.4 (the same Google AI Pro sign-in) by an agent-operated /model
+        capture. The picker shows seven rows: Gemini Neon (new; low/medium/high/xhigh), Gemini Carbon
+        (new here; low/medium/high; it was Unavailable on 1.5.9), Gemini Helium (new;
+        low/medium/high/xhigh), Gemini Hydrogen (relabelled from Gemini 4 Hydrogen, the same ids and
+        slider), Orchestrator, Claude Opus 5.5 and Claude Sonnet 5.5 (both unchanged). One Orchestrator
+        row now has a Planner field (Gemini Neon, Gemini Carbon, Claude Opus 5.5) and an Executor field,
+        each with its own effort slider, while `agy models` lists two ids, gemini-pro-orchestrator-neon
+        (Orchestrator (Neon)) and gemini-pro-orchestrator (Orchestrator (Carbon)), and `agy --help` has
+        no planner or executor option (read on 2026-12-26, output not kept).
+        Both ids are entries with their `agy models` labels; the operator
+        confirmed on 2026-12-26 that the Planner/Executor choices are left to the interactive picker.
+        Gemini 4 Argon, Orchestrator (Argon), Gemini 3.8 Flash and GPT-OSS 120B (Medium) are gone from
+        both the picker and `agy models`; the operator confirmed removing them on 2026-12-26. agy 1.6.4
+        refuses gemini-3.8-flash-high as an unknown model, also when typed; the others were not tried. Rows follow the picker,
+        so Cats now initializes agy to Gemini Neon low. No model or effort default marker appeared.
+        Listed and selectable is not an execution check; no prompt was sent. Evidence:
+        docs/research/fixtures/antigravity-1.6.4/model-picker.agent-capture.2026-12-26.redacted.txt and
+        docs/research/fixtures/antigravity-1.6.4/model-list-2026-12-26.probe.redacted.json. Research:
+        docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
-      - id: gemini-4-argon-low
-        label: Gemini 4 Argon
+      - id: gemini-4-neon-low
+        label: Gemini Neon
         execution:
-          model: gemini-4-argon-low
+          model: gemini-4-neon-low
           variants:
             - when:
                 antigravity.effort: low
-              model: gemini-4-argon-low
+              model: gemini-4-neon-low
             - when:
                 antigravity.effort: medium
-              model: gemini-4-argon-medium
+              model: gemini-4-neon-medium
             - when:
                 antigravity.effort: high
-              model: gemini-4-argon-high
+              model: gemini-4-neon-high
+            - when:
+                antigravity.effort: xhigh
+              model: gemini-4-neon-xhigh
+        controls:
+          - key: antigravity.effort
+            label: Effort
+            kind: enum
+            scope: session_default
+            values:
+              - value: low
+                label: low
+              - value: medium
+                label: medium
+              - value: high
+                label: high
+              - value: xhigh
+                label: xhigh
+            semanticTags:
+              - reasoning
+      - id: gemini-4-carbon-low
+        label: Gemini Carbon
+        execution:
+          model: gemini-4-carbon-low
+          variants:
+            - when:
+                antigravity.effort: low
+              model: gemini-4-carbon-low
+            - when:
+                antigravity.effort: medium
+              model: gemini-4-carbon-medium
+            - when:
+                antigravity.effort: high
+              model: gemini-4-carbon-high
         controls:
           - key: antigravity.effort
             label: Effort
@@ -963,8 +1147,44 @@ catalogs:
                 label: high
             semanticTags:
               - reasoning
+      - id: gemini-helium-low
+        label: Gemini Helium
+        execution:
+          model: gemini-helium-low
+          variants:
+            - when:
+                antigravity.effort: low
+              model: gemini-helium-low
+            - when:
+                antigravity.effort: medium
+              model: gemini-helium-medium
+            - when:
+                antigravity.effort: high
+              model: gemini-helium-high
+            - when:
+                antigravity.effort: xhigh
+              model: gemini-helium-xhigh
+        controls:
+          - key: antigravity.effort
+            label: Effort
+            kind: enum
+            scope: session_default
+            values:
+              - value: low
+                label: low
+              - value: medium
+                label: medium
+              - value: high
+                label: high
+              - value: xhigh
+                label: xhigh
+            semanticTags:
+              - reasoning
       - id: gemini-4-hydrogen-low
-        label: Gemini 4 Hydrogen
+        label: Gemini Hydrogen
+        source_names:
+          - Gemini 4 Hydrogen
+          - Gemini Hydrogen
         execution:
           model: gemini-4-hydrogen-low
           variants:
@@ -996,48 +1216,14 @@ catalogs:
                 label: xhigh
             semanticTags:
               - reasoning
-      - id: gemini-pro-orchestrator-g1-pro
-        label: Orchestrator (Argon)
+      - id: gemini-pro-orchestrator-neon
+        label: Orchestrator (Neon)
         execution:
-          model: gemini-pro-orchestrator-g1-pro
-        controls: []
-      - id: gemini-3.8-flash-low
-        label: Gemini 3.8 Flash
-        capabilityTags:
-          - tool_use
-          - latency_optimized
-        source_names:
-          - gemini-3.8-flash-low
-          - Gemini 3.8 Flash
+          model: gemini-pro-orchestrator-neon
+      - id: gemini-pro-orchestrator
+        label: Orchestrator (Carbon)
         execution:
-          model: gemini-3.8-flash-low
-          variants:
-            - when:
-                antigravity.effort: low
-              model: gemini-3.8-flash-low
-            - when:
-                antigravity.effort: medium
-              model: gemini-3.8-flash-medium
-            - when:
-                antigravity.effort: high
-              model: gemini-3.8-flash-high
-        controls:
-          - key: antigravity.effort
-            label: Effort
-            kind: enum
-            scope: both
-            values:
-              - value: low
-                label: low
-                description: Faster responses, lighter reasoning — great for simpler tasks
-              - value: medium
-                label: medium
-                description: Balanced speed and reasoning quality for most tasks
-              - value: high
-                label: high
-                description: Deepest reasoning for complex problems — slower but strongest
-            semanticTags:
-              - reasoning
+          model: gemini-pro-orchestrator
       - id: claude-opus-5-5-low
         label: Claude Opus 5.5
         execution:
@@ -1094,22 +1280,12 @@ catalogs:
                 label: high
             semanticTags:
               - reasoning
-      - id: gpt-oss-120b-medium
-        label: GPT-OSS 120B (Medium)
-        capabilityTags:
-          - tool_use
-        source_names:
-          - gpt-oss-120b-medium
-          - GPT-OSS 120B (Medium)
-        execution:
-          model: gpt-oss-120b-medium
-        controls: []
   - provider: grok
     backend: cli
     selection_mode: full
     source_cli: Grok
-    cli_version: 1.0.77
-    last_updated: 2026-11-16
+    cli_version: 1.0.116
+    last_updated: 2026-12-26
     notes:
       - "Complete four-model /model list and per-model effort menus captured 2026-09-25 from Grok
         Build 1.0.41 by operating the CLI menus. UI Automation text was checked against window
@@ -1158,6 +1334,13 @@ catalogs:
         docs/research/fixtures/grok-1.0.77/model-list-2026-11-16.probe.redacted.json and
         docs/research/fixtures/grok-1.0.77/models-cache.2026-11-16.redacted.json. Research:
         docs/research/2026-11-16-eight-cli-catalog-refresh.md."
+      - "Re-read 2026-12-26 from Grok Build 1.0.116 without a /model traversal. Complete `grok models`
+        lists exactly this scope's four entries, and the CLI-owned model cache gives every row the same
+        name, description, effort values, labels and descriptions, and context windows (256000 by
+        default, 500000 selectable only in the TUI) as on 1.0.77. Evidence:
+        docs/research/fixtures/grok-1.0.116/model-list-2026-12-26.probe.redacted.json and
+        docs/research/fixtures/grok-1.0.116/models-cache.2026-12-26.redacted.json. Research:
+        docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
       - id: grok-4.7
         label: Grok 4.7
@@ -1288,8 +1471,8 @@ catalogs:
     backend: cli
     selection_mode: full
     source_cli: Muse
-    cli_version: 1.4.20-R8619.1
-    last_updated: 2026-11-16
+    cli_version: 1.5.5-R11585.1
+    last_updated: 2026-12-26
     notes:
       - "Model list re-read 2026-09-26 on Muse Code 1.4.0 (muse-bin-1.4.0-R4161.1): MSP `model/list`
         over `muse serve --no-session-log` (providerId `meta`, profileId `tbh`, source
@@ -1365,6 +1548,16 @@ catalogs:
         Evidence: docs/research/fixtures/muse-1.4.20-R8619.1/model-picker.agent-capture.2026-11-16.redacted.txt
         and docs/research/fixtures/muse-1.4.20-R8619.1/model-cache.2026-11-16.redacted.json. Research:
         docs/research/2026-11-16-eight-cli-catalog-refresh.md."
+      - "Refreshed 2026-12-26 from Muse Code 1.5.5 (muse-bin-1.5.5-R11585.1). MSP `model/list` answered
+        providerCatalog with five rows, and an agent-operated /model capture shows the same five in the
+        same order: muse-wonder-1.0, muse-ember-1.1 (new; released 2026-10-08), muse-ember-1.0,
+        muse-spark-1.3 and muse-spark-1.2. muse-ember-1.1's /effort shows minimal through max with no
+        default marker, and MSP gives the same variants and 1007997/128000 limits. The other four rows'
+        variants, release dates and limits are unchanged. MSP isDefault (muse-wonder-1.0) is not
+        projected. Evidence:
+        docs/research/fixtures/muse-1.5.5-R11585.1/model-picker.agent-capture.2026-12-26.redacted.txt and
+        docs/research/fixtures/muse-1.5.5-R11585.1/model-list-2026-12-26.probe.redacted.json. Research:
+        docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
       - id: muse-wonder-1.0
         label: muse-wonder-1.0
@@ -1377,6 +1570,44 @@ catalogs:
           - muse-wonder-1.0
         execution:
           model: muse-wonder-1.0
+        controls:
+          - key: muse.reasoning_effort
+            label: Reasoning effort
+            description: Controls Meta Muse CLI reasoning effort.
+            kind: enum
+            scope: both
+            values:
+              - value: minimal
+                label: minimal
+                description: Minimal reasoning budget.
+              - value: low
+                label: low
+                description: Quick responses with lighter reasoning.
+              - value: medium
+                label: medium
+                description: Balances speed and reasoning depth.
+              - value: high
+                label: high
+                description: Greater reasoning depth for complex problems.
+              - value: xhigh
+                label: xhigh
+                description: Extra high reasoning depth.
+              - value: max
+                label: max
+                description: Maximum reasoning depth.
+            semanticTags:
+              - reasoning_intensity
+      - id: muse-ember-1.1
+        label: muse-ember-1.1
+        limits:
+          contextWindowTokens: 1007997
+          maxOutputTokens: 128000
+        notes:
+          - releaseDate 2026-10-08; the catalog carries no description for this row. Effort values (minimal through max) were read from the 1.5.5 /effort picker; their descriptions reuse this scope's wording for the same tokens.
+        source_names:
+          - muse-ember-1.1
+        execution:
+          model: muse-ember-1.1
         controls:
           - key: muse.reasoning_effort
             label: Reasoning effort
@@ -1519,8 +1750,8 @@ catalogs:
     backend: cli
     selection_mode: full
     source_cli: Cursor
-    cli_version: 2026.11.13-eacade1
-    last_updated: 2026-11-16
+    cli_version: 2026.12.23-045d656
+    last_updated: 2026-12-26
     notes:
       - "The complete Cursor CLI 2026.10.01-e373342 model picker, replacing the 2026-09-18 shortlist at the operator's request on 2026-10-14: the 44 families of the account-resolved parameterizedModels reply in its order, without gemini-2.5-flash, which the CLI excludes. Captured with scripts/capture-cursor-parameterized-models.mjs, a process-local read of the reply `cursor-agent --list-models` already fetches; no installed file, credential or inference was involved. Evidence: docs/research/fixtures/cursor-2026.10.01-e373342/parameterized-models.redacted.json and docs/research/2026-10-14-shortlists-to-full.md."
       - "Each family's parameters are controls (cursor.context, cursor.effort, cursor.reasoning, cursor.reasoning_effort, cursor.thinking, cursor.fast) whose combinations select the server's exact variantStringRepresentation, passed as one --model argument. Enum values use the picker's display names; thinking and fast are the picker's on/off switches, here Off and On. A parameter with one value is fixed and not shown, as in the picker."
@@ -1552,6 +1783,19 @@ catalogs:
         input. Every other entry, executable variant, control and default is unchanged. Evidence:
         docs/research/fixtures/cursor-2026.11.13-eacade1/parameterized-models-2026-11-16.redacted.json.
         Research: docs/research/2026-11-16-eight-cli-catalog-refresh.md."
+      - "Refreshed 2026-12-26 from Cursor CLI 2026.12.23-045d656 on native Windows 11, the same account.
+        The complete account-resolved parameterized reply has 59 CLI-filtered families (gemini-2.5-flash
+        still excluded), projected losslessly to 62 entries in server order. New: Claude Opus 5.6, Gemini
+        Neon, GPT-6.2 Sol, GPT-6.1 Sol, GPT-6 Sol, Gemini Helium, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6
+        Astra, GPT-6.1 Terra, Claude Sonnet 5.6, GPT-6 Luna, Amazon Ergo and Muse Ember 1.1. Gemini 4
+        Carbon, Gemini 4 Hydrogen and Gemini 4 Argon are relabelled Gemini Carbon, Gemini Hydrogen and
+        Gemini Argon and gain a 300K/1M context parameter, and Claude Opus 4.8 loses its Fast parameter,
+        so those four entry ids, which are the preselected variant strings, change. Claude Sonnet 4.5 and
+        GPT-5 Mini are absent from the reply; the operator confirmed removing them on 2026-12-26, and
+        their variant strings stay reachable as custom input. No unlisted combination is offered.
+        Evidence:
+        docs/research/fixtures/cursor-2026.12.23-045d656/parameterized-models-2026-12-26.redacted.json.
+        Research: docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
       - id: default[]
         label: Auto
@@ -1768,6 +2012,78 @@ catalogs:
               - value: "true"
                 label: On
             default: "true"
+      - id: claude-opus-5-6[context=300k,reasoning_effort=high]
+        label: Claude Opus 5.6
+        execution:
+          model: claude-opus-5-6[context=300k,reasoning_effort=high]
+          variants:
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: high
+              model: claude-opus-5-6[context=300k,reasoning_effort=high]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: low
+              model: claude-opus-5-6[context=300k,reasoning_effort=low]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: medium
+              model: claude-opus-5-6[context=300k,reasoning_effort=medium]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: xhigh
+              model: claude-opus-5-6[context=300k,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: max
+              model: claude-opus-5-6[context=300k,reasoning_effort=max]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: claude-opus-5-6[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: claude-opus-5-6[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: claude-opus-5-6[context=1m,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: xhigh
+              model: claude-opus-5-6[context=1m,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: max
+              model: claude-opus-5-6[context=1m,reasoning_effort=max]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
+          - key: cursor.reasoning_effort
+            label: Effort
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: high
       - id: claude-opus-5-5[context=300k,effort=medium,fast=false]
         label: Claude Opus 5.5
         execution:
@@ -2152,251 +2468,111 @@ catalogs:
               - value: "true"
                 label: On
             default: "false"
-      - id: claude-opus-4-8[thinking=true,context=300k,effort=high,fast=false]
+      - id: claude-opus-4-8[thinking=true,context=300k,effort=high]
         label: Claude Opus 4.8
         execution:
-          model: claude-opus-4-8[thinking=true,context=300k,effort=high,fast=false]
+          model: claude-opus-4-8[thinking=true,context=300k,effort=high]
           variants:
             - when:
                 cursor.thinking: "true"
                 cursor.context: 300k
                 cursor.effort: high
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=high,fast=false]
+              model: claude-opus-4-8[thinking=true,context=300k,effort=high]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 300k
                 cursor.effort: low
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=low,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 300k
-                cursor.effort: low
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=low,fast=true]
+              model: claude-opus-4-8[thinking=false,context=300k,effort=low]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 300k
                 cursor.effort: medium
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=medium,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 300k
-                cursor.effort: medium
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=medium,fast=true]
+              model: claude-opus-4-8[thinking=false,context=300k,effort=medium]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 300k
                 cursor.effort: high
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=high,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 300k
-                cursor.effort: high
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=high,fast=true]
+              model: claude-opus-4-8[thinking=false,context=300k,effort=high]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 300k
                 cursor.effort: xhigh
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=xhigh,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 300k
-                cursor.effort: xhigh
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=xhigh,fast=true]
+              model: claude-opus-4-8[thinking=false,context=300k,effort=xhigh]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 300k
                 cursor.effort: max
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=max,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 300k
-                cursor.effort: max
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=300k,effort=max,fast=true]
+              model: claude-opus-4-8[thinking=false,context=300k,effort=max]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 1m
                 cursor.effort: low
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=low,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 1m
-                cursor.effort: low
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=low,fast=true]
+              model: claude-opus-4-8[thinking=false,context=1m,effort=low]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 1m
                 cursor.effort: medium
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=medium,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 1m
-                cursor.effort: medium
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=medium,fast=true]
+              model: claude-opus-4-8[thinking=false,context=1m,effort=medium]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 1m
                 cursor.effort: high
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=high,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 1m
-                cursor.effort: high
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=high,fast=true]
+              model: claude-opus-4-8[thinking=false,context=1m,effort=high]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 1m
                 cursor.effort: xhigh
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=xhigh,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 1m
-                cursor.effort: xhigh
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=xhigh,fast=true]
+              model: claude-opus-4-8[thinking=false,context=1m,effort=xhigh]
             - when:
                 cursor.thinking: "false"
                 cursor.context: 1m
                 cursor.effort: max
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=max,fast=false]
-            - when:
-                cursor.thinking: "false"
-                cursor.context: 1m
-                cursor.effort: max
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=false,context=1m,effort=max,fast=true]
+              model: claude-opus-4-8[thinking=false,context=1m,effort=max]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 300k
                 cursor.effort: low
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=low,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 300k
-                cursor.effort: low
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=low,fast=true]
+              model: claude-opus-4-8[thinking=true,context=300k,effort=low]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 300k
                 cursor.effort: medium
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=medium,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 300k
-                cursor.effort: medium
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=medium,fast=true]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 300k
-                cursor.effort: high
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=high,fast=true]
+              model: claude-opus-4-8[thinking=true,context=300k,effort=medium]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 300k
                 cursor.effort: xhigh
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=xhigh,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 300k
-                cursor.effort: xhigh
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=xhigh,fast=true]
+              model: claude-opus-4-8[thinking=true,context=300k,effort=xhigh]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 300k
                 cursor.effort: max
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=max,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 300k
-                cursor.effort: max
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=300k,effort=max,fast=true]
+              model: claude-opus-4-8[thinking=true,context=300k,effort=max]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 1m
                 cursor.effort: low
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=low,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 1m
-                cursor.effort: low
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=low,fast=true]
+              model: claude-opus-4-8[thinking=true,context=1m,effort=low]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 1m
                 cursor.effort: medium
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=medium,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 1m
-                cursor.effort: medium
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=medium,fast=true]
+              model: claude-opus-4-8[thinking=true,context=1m,effort=medium]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 1m
                 cursor.effort: high
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=high,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 1m
-                cursor.effort: high
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=high,fast=true]
+              model: claude-opus-4-8[thinking=true,context=1m,effort=high]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 1m
                 cursor.effort: xhigh
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=xhigh,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 1m
-                cursor.effort: xhigh
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=xhigh,fast=true]
+              model: claude-opus-4-8[thinking=true,context=1m,effort=xhigh]
             - when:
                 cursor.thinking: "true"
                 cursor.context: 1m
                 cursor.effort: max
-                cursor.fast: "false"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=max,fast=false]
-            - when:
-                cursor.thinking: "true"
-                cursor.context: 1m
-                cursor.effort: max
-                cursor.fast: "true"
-              model: claude-opus-4-8[thinking=true,context=1m,effort=max,fast=true]
+              model: claude-opus-4-8[thinking=true,context=1m,effort=max]
         controls:
           - key: cursor.thinking
             label: Thinking
@@ -2434,61 +2610,54 @@ catalogs:
               - value: max
                 label: Max
             default: high
-          - key: cursor.fast
-            label: Fast
-            kind: enum
-            scope: both
-            values:
-              - value: "false"
-                label: Off
-              - value: "true"
-                label: On
-            default: "false"
-      - id: gemini-4-carbon[reasoning_effort=medium]
-        label: Gemini 4 Carbon
+      - id: gemini-4-neon[context=300k,reasoning_effort=high]
+        label: Gemini Neon
         execution:
-          model: gemini-4-carbon[reasoning_effort=medium]
+          model: gemini-4-neon[context=300k,reasoning_effort=high]
           variants:
             - when:
-                cursor.reasoning_effort: medium
-              model: gemini-4-carbon[reasoning_effort=medium]
-            - when:
-                cursor.reasoning_effort: low
-              model: gemini-4-carbon[reasoning_effort=low]
-            - when:
+                cursor.context: 300k
                 cursor.reasoning_effort: high
-              model: gemini-4-carbon[reasoning_effort=high]
-        controls:
-          - key: cursor.reasoning_effort
-            label: Effort
-            kind: enum
-            scope: both
-            values:
-              - value: low
-                label: Low
-              - value: medium
-                label: Medium
-              - value: high
-                label: High
-            default: medium
-      - id: gemini-4-hydrogen[reasoning_effort=high]
-        label: Gemini 4 Hydrogen
-        execution:
-          model: gemini-4-hydrogen[reasoning_effort=high]
-          variants:
+              model: gemini-4-neon[context=300k,reasoning_effort=high]
             - when:
-                cursor.reasoning_effort: high
-              model: gemini-4-hydrogen[reasoning_effort=high]
-            - when:
+                cursor.context: 300k
                 cursor.reasoning_effort: low
-              model: gemini-4-hydrogen[reasoning_effort=low]
+              model: gemini-4-neon[context=300k,reasoning_effort=low]
             - when:
+                cursor.context: 300k
                 cursor.reasoning_effort: medium
-              model: gemini-4-hydrogen[reasoning_effort=medium]
+              model: gemini-4-neon[context=300k,reasoning_effort=medium]
             - when:
+                cursor.context: 300k
                 cursor.reasoning_effort: xhigh
-              model: gemini-4-hydrogen[reasoning_effort=xhigh]
+              model: gemini-4-neon[context=300k,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: gemini-4-neon[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: gemini-4-neon[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: gemini-4-neon[context=1m,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: xhigh
+              model: gemini-4-neon[context=1m,reasoning_effort=xhigh]
         controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
           - key: cursor.reasoning_effort
             label: Effort
             kind: enum
@@ -2503,23 +2672,124 @@ catalogs:
               - value: xhigh
                 label: Extra High
             default: high
-      - id: gemini-4-argon[reasoning_effort=medium]
-        label: Gemini 4 Argon
+      - id: gpt-6.2-sol[context=272k,reasoning=high,fast=false]
+        label: GPT-6.2 Sol
         execution:
-          model: gemini-4-argon[reasoning_effort=medium]
+          model: gpt-6.2-sol[context=272k,reasoning=high,fast=false]
           variants:
             - when:
-                cursor.reasoning_effort: medium
-              model: gemini-4-argon[reasoning_effort=medium]
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=272k,reasoning=high,fast=false]
             - when:
-                cursor.reasoning_effort: low
-              model: gemini-4-argon[reasoning_effort=low]
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=272k,reasoning=low,fast=false]
             - when:
-                cursor.reasoning_effort: high
-              model: gemini-4-argon[reasoning_effort=high]
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.2-sol[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.2-sol[context=1m,reasoning=max,fast=true]
         controls:
-          - key: cursor.reasoning_effort
-            label: Effort
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
             kind: enum
             scope: both
             values:
@@ -2529,60 +2799,356 @@ catalogs:
                 label: Medium
               - value: high
                 label: High
-            default: medium
-      - id: muse-wonder-1.0[context=300k,reasoning_effort=high]
-        label: Muse Wonder
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: high
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
+      - id: gpt-6.1-sol[context=272k,reasoning=medium,fast=false]
+        label: GPT-6.1 Sol
         execution:
-          model: muse-wonder-1.0[context=300k,reasoning_effort=high]
+          model: gpt-6.1-sol[context=272k,reasoning=medium,fast=false]
+          variants:
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=272k,reasoning=low,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=272k,reasoning=high,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.1-sol[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.1-sol[context=1m,reasoning=max,fast=true]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: medium
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
+      - id: gpt-6-sol[context=272k,reasoning=medium,fast=false]
+        label: GPT-6 Sol
+        execution:
+          model: gpt-6-sol[context=272k,reasoning=medium,fast=false]
+          variants:
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6-sol[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: none
+                cursor.fast: "false"
+              model: gpt-6-sol[context=272k,reasoning=none,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: none
+                cursor.fast: "true"
+              model: gpt-6-sol[context=272k,reasoning=none,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6-sol[context=272k,reasoning=low,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6-sol[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6-sol[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6-sol[context=272k,reasoning=high,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6-sol[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6-sol[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6-sol[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6-sol[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6-sol[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: none
+                cursor.fast: "false"
+              model: gpt-6-sol[context=1m,reasoning=none,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: none
+                cursor.fast: "true"
+              model: gpt-6-sol[context=1m,reasoning=none,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6-sol[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6-sol[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6-sol[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6-sol[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6-sol[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6-sol[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6-sol[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6-sol[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6-sol[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6-sol[context=1m,reasoning=max,fast=true]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: none
+                label: None
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: medium
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
+      - id: gemini-4-carbon[context=300k,reasoning_effort=medium]
+        label: Gemini Carbon
+        execution:
+          model: gemini-4-carbon[context=300k,reasoning_effort=medium]
           variants:
             - when:
                 cursor.context: 300k
-                cursor.reasoning_effort: high
-              model: muse-wonder-1.0[context=300k,reasoning_effort=high]
-            - when:
-                cursor.context: 300k
-                cursor.reasoning_effort: minimal
-              model: muse-wonder-1.0[context=300k,reasoning_effort=minimal]
+                cursor.reasoning_effort: medium
+              model: gemini-4-carbon[context=300k,reasoning_effort=medium]
             - when:
                 cursor.context: 300k
                 cursor.reasoning_effort: low
-              model: muse-wonder-1.0[context=300k,reasoning_effort=low]
+              model: gemini-4-carbon[context=300k,reasoning_effort=low]
             - when:
                 cursor.context: 300k
-                cursor.reasoning_effort: medium
-              model: muse-wonder-1.0[context=300k,reasoning_effort=medium]
-            - when:
-                cursor.context: 300k
-                cursor.reasoning_effort: xhigh
-              model: muse-wonder-1.0[context=300k,reasoning_effort=xhigh]
-            - when:
-                cursor.context: 300k
-                cursor.reasoning_effort: max
-              model: muse-wonder-1.0[context=300k,reasoning_effort=max]
-            - when:
-                cursor.context: 1m
-                cursor.reasoning_effort: minimal
-              model: muse-wonder-1.0[context=1m,reasoning_effort=minimal]
+                cursor.reasoning_effort: high
+              model: gemini-4-carbon[context=300k,reasoning_effort=high]
             - when:
                 cursor.context: 1m
                 cursor.reasoning_effort: low
-              model: muse-wonder-1.0[context=1m,reasoning_effort=low]
+              model: gemini-4-carbon[context=1m,reasoning_effort=low]
             - when:
                 cursor.context: 1m
                 cursor.reasoning_effort: medium
-              model: muse-wonder-1.0[context=1m,reasoning_effort=medium]
+              model: gemini-4-carbon[context=1m,reasoning_effort=medium]
             - when:
                 cursor.context: 1m
                 cursor.reasoning_effort: high
-              model: muse-wonder-1.0[context=1m,reasoning_effort=high]
-            - when:
-                cursor.context: 1m
-                cursor.reasoning_effort: xhigh
-              model: muse-wonder-1.0[context=1m,reasoning_effort=xhigh]
-            - when:
-                cursor.context: 1m
-                cursor.reasoning_effort: max
-              model: muse-wonder-1.0[context=1m,reasoning_effort=max]
+              model: gemini-4-carbon[context=1m,reasoning_effort=high]
         controls:
           - key: cursor.context
             label: Context
@@ -2595,7 +3161,75 @@ catalogs:
                 label: 1M
             default: 300k
           - key: cursor.reasoning_effort
-            label: Reasoning
+            label: Effort
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+            default: medium
+      - id: gemini-helium[context=300k,reasoning_effort=high]
+        label: Gemini Helium
+        execution:
+          model: gemini-helium[context=300k,reasoning_effort=high]
+          variants:
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: high
+              model: gemini-helium[context=300k,reasoning_effort=high]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: minimal
+              model: gemini-helium[context=300k,reasoning_effort=minimal]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: low
+              model: gemini-helium[context=300k,reasoning_effort=low]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: medium
+              model: gemini-helium[context=300k,reasoning_effort=medium]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: xhigh
+              model: gemini-helium[context=300k,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: minimal
+              model: gemini-helium[context=1m,reasoning_effort=minimal]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: gemini-helium[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: gemini-helium[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: gemini-helium[context=1m,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: xhigh
+              model: gemini-helium[context=1m,reasoning_effort=xhigh]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
+          - key: cursor.reasoning_effort
+            label: Effort
             kind: enum
             scope: both
             values:
@@ -2609,9 +3243,121 @@ catalogs:
                 label: High
               - value: xhigh
                 label: Extra High
-              - value: max
-                label: Max
             default: high
+      - id: gemini-4-hydrogen[context=300k,reasoning_effort=high]
+        label: Gemini Hydrogen
+        execution:
+          model: gemini-4-hydrogen[context=300k,reasoning_effort=high]
+          variants:
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: high
+              model: gemini-4-hydrogen[context=300k,reasoning_effort=high]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: low
+              model: gemini-4-hydrogen[context=300k,reasoning_effort=low]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: medium
+              model: gemini-4-hydrogen[context=300k,reasoning_effort=medium]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: xhigh
+              model: gemini-4-hydrogen[context=300k,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: gemini-4-hydrogen[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: gemini-4-hydrogen[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: gemini-4-hydrogen[context=1m,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: xhigh
+              model: gemini-4-hydrogen[context=1m,reasoning_effort=xhigh]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
+          - key: cursor.reasoning_effort
+            label: Effort
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+            default: high
+      - id: gemini-4-argon[context=300k,reasoning_effort=medium]
+        label: Gemini Argon
+        execution:
+          model: gemini-4-argon[context=300k,reasoning_effort=medium]
+          variants:
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: medium
+              model: gemini-4-argon[context=300k,reasoning_effort=medium]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: low
+              model: gemini-4-argon[context=300k,reasoning_effort=low]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: high
+              model: gemini-4-argon[context=300k,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: gemini-4-argon[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: gemini-4-argon[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: gemini-4-argon[context=1m,reasoning_effort=high]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
+          - key: cursor.reasoning_effort
+            label: Effort
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+            default: medium
       - id: gpt-5.6-sol[context=272k,reasoning=medium,fast=false]
         label: GPT-5.6 Sol
         capabilityTags:
@@ -3021,6 +3767,432 @@ catalogs:
               - value: max
                 label: Max
             default: high
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
+      - id: gpt-6.3-astra[context=272k,reasoning=high,fast=false]
+        label: GPT-6.3 Astra
+        execution:
+          model: gpt-6.3-astra[context=272k,reasoning=high,fast=false]
+          variants:
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=272k,reasoning=high,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=272k,reasoning=low,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.3-astra[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.3-astra[context=1m,reasoning=max,fast=true]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: high
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
+      - id: gpt-6.2-astra[context=272k,reasoning=high,fast=false]
+        label: GPT-6.2 Astra
+        execution:
+          model: gpt-6.2-astra[context=272k,reasoning=high,fast=false]
+          variants:
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=272k,reasoning=high,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=272k,reasoning=low,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.2-astra[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.2-astra[context=1m,reasoning=max,fast=true]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: high
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
+      - id: gpt-6-astra[context=272k,reasoning=medium,fast=false]
+        label: GPT-6 Astra
+        execution:
+          model: gpt-6-astra[context=272k,reasoning=medium,fast=false]
+          variants:
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6-astra[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6-astra[context=272k,reasoning=low,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6-astra[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6-astra[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6-astra[context=272k,reasoning=high,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6-astra[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6-astra[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6-astra[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6-astra[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6-astra[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6-astra[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6-astra[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6-astra[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6-astra[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6-astra[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6-astra[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6-astra[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6-astra[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6-astra[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6-astra[context=1m,reasoning=max,fast=true]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: medium
           - key: cursor.fast
             label: Fast
             kind: enum
@@ -3485,6 +4657,170 @@ catalogs:
               - value: max
                 label: Max
             default: high
+      - id: gpt-6.1-terra[context=272k,reasoning=medium,fast=false]
+        label: GPT-6.1 Terra
+        execution:
+          model: gpt-6.1-terra[context=272k,reasoning=medium,fast=false]
+          variants:
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: none
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=272k,reasoning=none,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: none
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=272k,reasoning=none,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=272k,reasoning=low,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=272k,reasoning=high,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: none
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=1m,reasoning=none,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: none
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=1m,reasoning=none,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6.1-terra[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6.1-terra[context=1m,reasoning=max,fast=true]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: none
+                label: None
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: medium
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
       - id: gpt-5.6-terra[context=272k,reasoning=medium,fast=false]
         label: GPT-5.6 Terra
         execution:
@@ -3649,6 +4985,78 @@ catalogs:
               - value: "true"
                 label: On
             default: "false"
+      - id: claude-sonnet-5-6[context=300k,reasoning_effort=high]
+        label: Claude Sonnet 5.6
+        execution:
+          model: claude-sonnet-5-6[context=300k,reasoning_effort=high]
+          variants:
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: high
+              model: claude-sonnet-5-6[context=300k,reasoning_effort=high]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: low
+              model: claude-sonnet-5-6[context=300k,reasoning_effort=low]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: medium
+              model: claude-sonnet-5-6[context=300k,reasoning_effort=medium]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: xhigh
+              model: claude-sonnet-5-6[context=300k,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: max
+              model: claude-sonnet-5-6[context=300k,reasoning_effort=max]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: claude-sonnet-5-6[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: claude-sonnet-5-6[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: claude-sonnet-5-6[context=1m,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: xhigh
+              model: claude-sonnet-5-6[context=1m,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: max
+              model: claude-sonnet-5-6[context=1m,reasoning_effort=max]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
+          - key: cursor.reasoning_effort
+            label: Effort
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: high
       - id: claude-sonnet-5-5[context=300k,reasoning_effort=high]
         label: Claude Sonnet 5.5
         execution:
@@ -3710,6 +5118,88 @@ catalogs:
             kind: enum
             scope: both
             values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: high
+      - id: muse-wonder-1.0[context=300k,reasoning_effort=high]
+        label: Muse Wonder
+        execution:
+          model: muse-wonder-1.0[context=300k,reasoning_effort=high]
+          variants:
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: high
+              model: muse-wonder-1.0[context=300k,reasoning_effort=high]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: minimal
+              model: muse-wonder-1.0[context=300k,reasoning_effort=minimal]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: low
+              model: muse-wonder-1.0[context=300k,reasoning_effort=low]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: medium
+              model: muse-wonder-1.0[context=300k,reasoning_effort=medium]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: xhigh
+              model: muse-wonder-1.0[context=300k,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: max
+              model: muse-wonder-1.0[context=300k,reasoning_effort=max]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: minimal
+              model: muse-wonder-1.0[context=1m,reasoning_effort=minimal]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: muse-wonder-1.0[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: muse-wonder-1.0[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: muse-wonder-1.0[context=1m,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: xhigh
+              model: muse-wonder-1.0[context=1m,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: max
+              model: muse-wonder-1.0[context=1m,reasoning_effort=max]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
+          - key: cursor.reasoning_effort
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: minimal
+                label: Minimal
               - value: low
                 label: Low
               - value: medium
@@ -4649,6 +6139,170 @@ catalogs:
               - value: "true"
                 label: On
             default: "false"
+      - id: gpt-6-luna[context=272k,reasoning=medium,fast=false]
+        label: GPT-6 Luna
+        execution:
+          model: gpt-6-luna[context=272k,reasoning=medium,fast=false]
+          variants:
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6-luna[context=272k,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: none
+                cursor.fast: "false"
+              model: gpt-6-luna[context=272k,reasoning=none,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: none
+                cursor.fast: "true"
+              model: gpt-6-luna[context=272k,reasoning=none,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6-luna[context=272k,reasoning=low,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6-luna[context=272k,reasoning=low,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6-luna[context=272k,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6-luna[context=272k,reasoning=high,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6-luna[context=272k,reasoning=high,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6-luna[context=272k,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6-luna[context=272k,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6-luna[context=272k,reasoning=max,fast=false]
+            - when:
+                cursor.context: 272k
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6-luna[context=272k,reasoning=max,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: none
+                cursor.fast: "false"
+              model: gpt-6-luna[context=1m,reasoning=none,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: none
+                cursor.fast: "true"
+              model: gpt-6-luna[context=1m,reasoning=none,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "false"
+              model: gpt-6-luna[context=1m,reasoning=low,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: low
+                cursor.fast: "true"
+              model: gpt-6-luna[context=1m,reasoning=low,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "false"
+              model: gpt-6-luna[context=1m,reasoning=medium,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: medium
+                cursor.fast: "true"
+              model: gpt-6-luna[context=1m,reasoning=medium,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "false"
+              model: gpt-6-luna[context=1m,reasoning=high,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: high
+                cursor.fast: "true"
+              model: gpt-6-luna[context=1m,reasoning=high,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "false"
+              model: gpt-6-luna[context=1m,reasoning=xhigh,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: xhigh
+                cursor.fast: "true"
+              model: gpt-6-luna[context=1m,reasoning=xhigh,fast=true]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "false"
+              model: gpt-6-luna[context=1m,reasoning=max,fast=false]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning: max
+                cursor.fast: "true"
+              model: gpt-6-luna[context=1m,reasoning=max,fast=true]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 272k
+                label: 272K
+              - value: 1m
+                label: 1M
+            default: 272k
+          - key: cursor.reasoning
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: none
+                label: None
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: medium
+          - key: cursor.fast
+            label: Fast
+            kind: enum
+            scope: both
+            values:
+              - value: "false"
+                label: Off
+              - value: "true"
+                label: On
+            default: "false"
       - id: gpt-5.6-luna[context=272k,reasoning=medium,fast=false]
         label: GPT-5.6 Luna
         execution:
@@ -5056,28 +6710,6 @@ catalogs:
               - value: "true"
                 label: On
             default: "true"
-      - id: claude-sonnet-4-5[thinking=true,context=200k]
-        label: Claude Sonnet 4.5
-        execution:
-          model: claude-sonnet-4-5[thinking=true,context=200k]
-          variants:
-            - when:
-                cursor.thinking: "true"
-              model: claude-sonnet-4-5[thinking=true,context=200k]
-            - when:
-                cursor.thinking: "false"
-              model: claude-sonnet-4-5[thinking=false,context=200k]
-        controls:
-          - key: cursor.thinking
-            label: Thinking
-            kind: enum
-            scope: both
-            values:
-              - value: "false"
-                label: Off
-              - value: "true"
-                label: On
-            default: "true"
       - id: gpt-5.1[reasoning=medium]
         label: GPT-5.1
         execution:
@@ -5137,11 +6769,6 @@ catalogs:
               - value: "true"
                 label: On
             default: "false"
-      - id: gpt-5-mini[]
-        label: GPT-5 Mini
-        execution:
-          model: gpt-5-mini[]
-        controls: []
       - id: kimi-k3[reasoning=max]
         label: Kimi K3
         execution:
@@ -5250,6 +6877,28 @@ catalogs:
               - value: max
                 label: Max
             default: high
+      - id: aws-bedrock-ergo-1-0[context=300k]
+        label: Amazon Ergo
+        execution:
+          model: aws-bedrock-ergo-1-0[context=300k]
+          variants:
+            - when:
+                cursor.context: 300k
+              model: aws-bedrock-ergo-1-0[context=300k]
+            - when:
+                cursor.context: 1m
+              model: aws-bedrock-ergo-1-0[context=1m]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
       - id: deepseek-v41-flash-1017[reasoning_effort=high]
         label: DeepSeek V4.1 Flash 1017
         execution:
@@ -5287,12 +6936,94 @@ catalogs:
               - value: max
                 label: Max
             default: high
+      - id: muse-ember-1.1[context=300k,reasoning_effort=max]
+        label: Muse Ember 1.1
+        execution:
+          model: muse-ember-1.1[context=300k,reasoning_effort=max]
+          variants:
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: max
+              model: muse-ember-1.1[context=300k,reasoning_effort=max]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: minimal
+              model: muse-ember-1.1[context=300k,reasoning_effort=minimal]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: low
+              model: muse-ember-1.1[context=300k,reasoning_effort=low]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: medium
+              model: muse-ember-1.1[context=300k,reasoning_effort=medium]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: high
+              model: muse-ember-1.1[context=300k,reasoning_effort=high]
+            - when:
+                cursor.context: 300k
+                cursor.reasoning_effort: xhigh
+              model: muse-ember-1.1[context=300k,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: minimal
+              model: muse-ember-1.1[context=1m,reasoning_effort=minimal]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: low
+              model: muse-ember-1.1[context=1m,reasoning_effort=low]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: medium
+              model: muse-ember-1.1[context=1m,reasoning_effort=medium]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: high
+              model: muse-ember-1.1[context=1m,reasoning_effort=high]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: xhigh
+              model: muse-ember-1.1[context=1m,reasoning_effort=xhigh]
+            - when:
+                cursor.context: 1m
+                cursor.reasoning_effort: max
+              model: muse-ember-1.1[context=1m,reasoning_effort=max]
+        controls:
+          - key: cursor.context
+            label: Context
+            kind: enum
+            scope: both
+            values:
+              - value: 300k
+                label: 300K
+              - value: 1m
+                label: 1M
+            default: 300k
+          - key: cursor.reasoning_effort
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: minimal
+                label: Minimal
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+            default: max
   - provider: copilot
     backend: cli
     selection_mode: full
     source_cli: Copilot
-    cli_version: 1.0.110
-    last_updated: 2026-11-16
+    cli_version: 1.0.129
+    last_updated: 2026-12-26
     basis:
       plan:
         label: Copilot Pro
@@ -5319,12 +7050,27 @@ catalogs:
         docs/research/fixtures/copilot-1.0.103/model-list-2026-10-24.probe.redacted.json,
         docs/research/fixtures/copilot-1.0.103/model-picker.agent-capture.2026-10-24.redacted.json.
         Research: docs/research/2026-10-24-sixteen-cli-catalog-refresh.md."
+      - "Refreshed 2026-12-26 from Copilot CLI 1.0.129 (the same Copilot Pro sign-in) by an
+        agent-operated picker capture with option cycles, plus models.list. The 36-row picker has sixteen
+        selectable rows, in picker order here, and twenty unavailable ones. New: MAI Code 2, MAI Code 2
+        Flash, Kimi K3.1 Pro, Claude Sonnet 5.6 and Gemini Helium. The (default) marker moved from
+        GPT-5.6 Terra to GPT-5.6 Luna, so Luna is the only default row. Gemini 4 Hydrogen gains Extra
+        High. GPT-5.6 Terra, Gemini 3.8 Flash and Grok 4.6 are gone from the picker, and
+        mai-code-1.1-flash and kimi-k3 are now plan-unavailable; models.list omits all five. The operator
+        confirmed removing them on 2026-12-26. MAI Code 2.1 (Early Access) is in models.list but the
+        picker says the organization's policy disables it, so it is not added; the other nineteen
+        unavailable rows are not in this plan. Copilot Fusion still offers Standard only. Every other row
+        keeps its label, reasoning range and Context figures. No effort, tier or context default is
+        claimed. Evidence:
+        docs/research/fixtures/copilot-1.0.129/model-picker.agent-capture.2026-12-26.redacted.json and
+        docs/research/fixtures/copilot-1.0.129/model-list-2026-12-26.probe.redacted.json. Research:
+        docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
       - id: auto
         label: Copilot Fusion
         notes:
           - "2026-11-02 picker: Copilot Fusion, Standard only; High and Max are unavailable for this Copilot Pro plan. The current-session check mark is not a model default."
-          - "The operator confirmed the installed CLI's Standard / Auto Balance mapping as --auto-tier balance on 2026-11-02."
+          - The operator confirmed the installed CLI's Standard / Auto Balance mapping as --auto-tier balance on 2026-11-02.
           - No effort, context or tier default is declared; current arrival values are not defaults.
         source_names:
           - auto
@@ -5342,18 +7088,69 @@ catalogs:
               - value: balance
                 label: Standard
                 description: Prioritizes versatile models for efficient everyday coding.
-      - id: gpt-5.6-terra
-        label: GPT-5.6 Terra
+      - id: mai-code-2
+        label: MAI Code 2
         notes:
-          - "Picker group on 2026-10-24: ."
-          - "Picker Context: 272K / 922K."
+          - New in the 2026-12-26 /model picker (1.0.129, Recent models group); account models.list agrees on the model ID and reasoning tokens. Picker Context shows one figure, 922K, so there is no context control.
+          - No effort or context default is declared; current arrival values are not defaults.
+        source_names:
+          - mai-code-2
+          - MAI Code 2
+        execution:
+          model: mai-code-2
+        controls:
+          - key: copilot.reasoning_effort
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+      - id: mai-code-2-flash
+        label: MAI Code 2 Flash
+        notes:
+          - New in the 2026-12-26 /model picker (1.0.129, Recommended models group); account models.list agrees on the model ID and reasoning tokens. Picker Context shows one figure, 922K, so there is no context control.
+          - No effort or context default is declared; current arrival values are not defaults.
+        source_names:
+          - mai-code-2-flash
+          - MAI Code 2 Flash
+        execution:
+          model: mai-code-2-flash
+        controls:
+          - key: copilot.reasoning_effort
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
+      - id: gpt-5.6-luna
+        label: GPT-5.6 Luna
+        notes:
+          - "Picker group on 2026-10-24: Other models."
+          - "Picker Context: 200K / 922K."
           - No effort, context or tier default is declared; current arrival values are not defaults.
         source_names:
-          - gpt-5.6-terra
-          - GPT-5.6 Terra
-          - GPT-5.6 Terra — Medium
+          - gpt-5.6-luna
+          - GPT-5.6 Luna
         execution:
-          model: gpt-5.6-terra
+          model: gpt-5.6-luna
         controls:
           - key: copilot.reasoning_effort
             label: Reasoning
@@ -5378,69 +7175,45 @@ catalogs:
             scope: both
             values:
               - value: default
-                label: 272K
+                label: 200K
               - value: long_context
                 label: 922K
         default: true
-      - id: grok-4.7
-        label: Grok 4.7
+      - id: gpt-6.1-terra
+        label: GPT-6.1 Terra
         notes:
-          - "Picker group on 2026-10-24: ."
-          - "Picker Context: 200K / 500K."
-          - No effort, context or tier default is declared; current arrival values are not defaults.
+          - "2026-11-02 /model picker and account models.list agree on the model ID and reasoning tokens. Picker Context: 272K / 1M; machine contextMax/longContextMax: 272000/1000000."
+          - Picker arrival reasoning Medium is session state, not a default. No model or control default marker was present.
         source_names:
-          - grok-4.7
-          - Grok 4.7
+          - gpt-6.1-terra
+          - GPT-6.1 Terra
         execution:
-          model: grok-4.7
+          model: gpt-6.1-terra
         controls:
           - key: copilot.reasoning_effort
             label: Reasoning
             kind: enum
             scope: both
             values:
-              - label: Low
-                value: low
-              - label: Medium
-                value: medium
-              - label: High
-                value: high
-              - label: Extra High
-                value: xhigh
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+              - value: max
+                label: Max
           - key: copilot.context
             label: Context
             kind: enum
             scope: both
             values:
               - value: default
-                label: 200K
+                label: 272K
               - value: long_context
-                label: 500K
-      - id: mai-code-1.1-flash
-        label: MAI-Code-1.1-Flash
-        capabilityTags:
-          - latency_optimized
-        notes:
-          - "Picker group on 2026-10-24: ."
-          - No effort, context or tier default is declared; current arrival values are not defaults.
-        source_names:
-          - mai-code-1.1-flash
-          - MAI-Code-1.1-Flash
-          - MAI-Code-1.1-Flash — Medium
-        execution:
-          model: mai-code-1.1-flash
-        controls:
-          - key: copilot.reasoning_effort
-            label: Reasoning
-            kind: enum
-            scope: both
-            values:
-              - label: Low
-                value: low
-              - label: Medium
-                value: medium
-              - label: High
-                value: high
+                label: 1M
       - id: gpt-6-luna
         label: GPT-6 Luna
         notes:
@@ -5515,16 +7288,38 @@ catalogs:
                 label: 200K
               - value: long_context
                 label: 936K
-      - id: gpt-6.1-terra
-        label: GPT-6.1 Terra
+      - id: kimi-k3.1-pro
+        label: Kimi K3.1 Pro
         notes:
-          - "2026-11-02 /model picker and account models.list agree on the model ID and reasoning tokens. Picker Context: 272K / 1M; machine contextMax/longContextMax: 272000/1000000."
-          - "Picker arrival reasoning Medium is session state, not a default. No model or control default marker was present."
+          - New in the 2026-12-26 /model picker (1.0.129, New models group); account models.list agrees on the model ID and reasoning tokens. Picker Context shows one figure, 918K, so there is no context control.
+          - No effort or context default is declared; current arrival values are not defaults.
         source_names:
-          - gpt-6.1-terra
-          - GPT-6.1 Terra
+          - kimi-k3.1-pro
+          - Kimi K3.1 Pro
         execution:
-          model: gpt-6.1-terra
+          model: kimi-k3.1-pro
+        controls:
+          - key: copilot.reasoning_effort
+            label: Reasoning
+            kind: enum
+            scope: both
+            values:
+              - value: low
+                label: Low
+              - value: high
+                label: High
+              - value: max
+                label: Max
+      - id: claude-sonnet-5.6
+        label: Claude Sonnet 5.6
+        notes:
+          - "New in the 2026-12-26 /model picker (1.0.129, New models group); account models.list agrees on the model ID and reasoning tokens. Picker Context: 200K / 936K."
+          - No effort or context default is declared; current arrival values are not defaults.
+        source_names:
+          - claude-sonnet-5.6
+          - Claude Sonnet 5.6
+        execution:
+          model: claude-sonnet-5.6
         controls:
           - key: copilot.reasoning_effort
             label: Reasoning
@@ -5547,69 +7342,33 @@ catalogs:
             scope: both
             values:
               - value: default
-                label: 272K
+                label: 200K
               - value: long_context
-                label: 1M
-      - id: gemini-4-hydrogen
-        label: Gemini 4 Hydrogen
+                label: 936K
+      - id: gemini-helium
+        label: Gemini Helium
         notes:
-          - "2026-11-16 /model picker (1.0.110, New models group, after GPT-6.1 Terra) and account models.list agree on the model ID and reasoning tokens. Picker Context shows one figure, 983K (machine contextMax 983040), so there is no context control."
-          - "Picker arrival reasoning Medium is session state, not a default. No model or control default marker was present."
+          - New in the 2026-12-26 /model picker (1.0.129, New models group); account models.list agrees on the model ID and reasoning tokens. Picker Context shows one figure, 983K, so there is no context control.
+          - No effort or context default is declared; current arrival values are not defaults.
         source_names:
-          - gemini-4-hydrogen
-          - Gemini 4 Hydrogen
+          - gemini-helium
+          - Gemini Helium
         execution:
-          model: gemini-4-hydrogen
+          model: gemini-helium
         controls:
           - key: copilot.reasoning_effort
             label: Reasoning
             kind: enum
             scope: both
             values:
+              - value: minimal
+                label: Minimal
               - value: low
                 label: Low
               - value: medium
                 label: Medium
               - value: high
                 label: High
-      - id: gpt-5.6-luna
-        label: GPT-5.6 Luna
-        notes:
-          - "Picker group on 2026-10-24: Other models."
-          - "Picker Context: 200K / 922K."
-          - No effort, context or tier default is declared; current arrival values are not defaults.
-        source_names:
-          - gpt-5.6-luna
-          - GPT-5.6 Luna
-        execution:
-          model: gpt-5.6-luna
-        controls:
-          - key: copilot.reasoning_effort
-            label: Reasoning
-            kind: enum
-            scope: both
-            values:
-              - label: None
-                value: none
-              - label: Low
-                value: low
-              - label: Medium
-                value: medium
-              - label: High
-                value: high
-              - label: Extra High
-                value: xhigh
-              - label: Max
-                value: max
-          - key: copilot.context
-            label: Context
-            kind: enum
-            scope: both
-            values:
-              - value: default
-                label: 200K
-              - value: long_context
-                label: 922K
       - id: gpt-5.3-codex
         label: GPT-5.3-Codex
         notes:
@@ -5707,64 +7466,41 @@ catalogs:
                 label: 100K
               - value: long_context
                 label: 936K
-      - id: claude-haiku-4.5
-        label: Claude Haiku 4.5
+      - id: gemini-4-hydrogen
+        label: Gemini 4 Hydrogen
         notes:
-          - "Picker group on 2026-10-24: Other models."
-          - No effort, context or tier default is declared; current arrival values are not defaults.
+          - 2026-11-16 /model picker (1.0.110, New models group, after GPT-6.1 Terra) and account models.list agree on the model ID and reasoning tokens. Picker Context shows one figure, 983K (machine contextMax 983040), so there is no context control. On 1.0.129 the picker and models.list add Extra High.
+          - Picker arrival reasoning Medium is session state, not a default. No model or control default marker was present.
         source_names:
-          - claude-haiku-4.5
-          - Claude Haiku 4.5
+          - gemini-4-hydrogen
+          - Gemini 4 Hydrogen
         execution:
-          model: claude-haiku-4.5
-        controls: []
-      - id: gemini-3.8-flash
-        label: Gemini 3.8 Flash
-        capabilityTags:
-          - latency_optimized
-        notes:
-          - "Picker group on 2026-10-24: Other models."
-          - "Picker Context: 200K / 983K."
-          - No effort, context or tier default is declared; current arrival values are not defaults.
-        source_names:
-          - gemini-3.8-flash
-          - Gemini 3.8 Flash
-          - Gemini 3.8 Flash — Medium
-        execution:
-          model: gemini-3.8-flash
+          model: gemini-4-hydrogen
         controls:
           - key: copilot.reasoning_effort
             label: Reasoning
             kind: enum
             scope: both
             values:
-              - label: Low
-                value: low
-              - label: Medium
-                value: medium
-              - label: High
-                value: high
-          - key: copilot.context
-            label: Context
-            kind: enum
-            scope: both
-            values:
-              - value: default
-                label: 200K
-              - value: long_context
-                label: 983K
-      - id: grok-4.6
-        label: Grok 4.6
+              - value: low
+                label: Low
+              - value: medium
+                label: Medium
+              - value: high
+                label: High
+              - value: xhigh
+                label: Extra High
+      - id: grok-4.7
+        label: Grok 4.7
         notes:
-          - "Picker group on 2026-10-24: Other models."
+          - "Picker group on 2026-10-24: ."
           - "Picker Context: 200K / 500K."
           - No effort, context or tier default is declared; current arrival values are not defaults.
         source_names:
-          - grok-4.6
-          - Grok 4.6
-          - Grok 4.6 — Medium
+          - grok-4.7
+          - Grok 4.7
         execution:
-          model: grok-4.6
+          model: grok-4.7
         controls:
           - key: copilot.reasoning_effort
             label: Reasoning
@@ -5788,29 +7524,18 @@ catalogs:
                 label: 200K
               - value: long_context
                 label: 500K
-      - id: kimi-k3
-        label: Kimi K3
+      - id: claude-haiku-4.5
+        label: Claude Haiku 4.5
         notes:
           - "Picker group on 2026-10-24: Other models."
           - No effort, context or tier default is declared; current arrival values are not defaults.
+          - 1.0.129 marks this row "! Retiring"; its detail pane gives a planned deprecation date of 2026-12-14. It is still selectable on 2026-12-26.
         source_names:
-          - kimi-k3
-          - Kimi K3
-          - Kimi K3 — High
+          - claude-haiku-4.5
+          - Claude Haiku 4.5
         execution:
-          model: kimi-k3
-        controls:
-          - key: copilot.reasoning_effort
-            label: Reasoning
-            kind: enum
-            scope: both
-            values:
-              - label: Low
-                value: low
-              - label: High
-                value: high
-              - label: Max
-                value: max
+          model: claude-haiku-4.5
+        controls: []
   - provider: opencode
     backend: cli
     selection_mode: full
@@ -13096,8 +14821,8 @@ catalogs:
     backend: cli
     selection_mode: full
     source_cli: Kimi Code
-    cli_version: 2.5.3
-    last_updated: 2026-11-16
+    cli_version: 2.11.0
+    last_updated: 2026-12-26
     basis:
       region:
         id: global
@@ -13106,16 +14831,26 @@ catalogs:
       - "Region basis (SPEC-045 FR-9): this list was read signed in to region global, which `<KIMI_CODE_HOME>/region` held and `kimi login --region` spells `global` (kimi.ai); the label follows that help text (SPEC-045 owner decision 2). A mainland-cn (kimi.com) sign-in can list other aliases and is not captured. As the first basis it has no id, so saved selections are unchanged. Evidence: docs/research/fixtures/kimi-2.5.3/model-list.probe.redacted.json (a 2026-11-16 probe that matched the same six rows and recorded signIn region global)."
       - "The managed kimi-code model aliases of Kimi Code CLI 2.5.3, read 2026-11-16 on native Windows 11 with `kimi provider list --json` (machine-readable). `kimi login` writes them into config.toml from the account's managed provider; the operator account was signed in with region global but had no Kimi Code plan (prompts failed with provider.auth_error), so entitlement for paid plans is unverified. Rows keep the enumeration's order; ids and execution values are the alias keys `-m/--model` accepts; labels are the exact displayName values; limits are maxContextSize."
       - "No row is a default. config.toml's default_model (kimi-code/kimi-for-coding here) is the user's current choice, which /model changes, not an account default; a turn without a model uses it, and the UI initializes the first row, which is the same alias here. The /model picker itself was not captured."
-      - "No effort control. The aliases list supportEfforts low, high and max with defaultEffort max (K2.8 Preview) or high (K3 family), and K2.7 Code Highspeed lists none, but print mode has no per-invocation effort flag: Kimi resolves a turn's effort from config.toml [thinking] or the model's defaultEffort. KIMI_MODEL_THINKING_EFFORT applies only together with KIMI_MODEL_NAME and KIMI_MODEL_API_KEY, which replace the managed provider."
+      - "No effort control. The aliases list supportEfforts low, high and max with defaultEffort high (K2.8 Preview had max on 2.5.3), and K2.7 Code Highspeed lists none, but print mode has no per-invocation effort flag: Kimi resolves a turn's effort from config.toml [thinking] or the model's defaultEffort. KIMI_MODEL_THINKING_EFFORT applies only together with KIMI_MODEL_NAME and KIMI_MODEL_API_KEY, which replace the managed provider."
       - "Custom input remains available for aliases a user adds with kimi provider add or config.toml."
       - "Evidence: docs/research/fixtures/kimi-2.5.3/model-list.provider-list.redacted.json and docs/research/2026-11-16-kimi-code-cli-provider.md."
+      - "Refreshed 2026-12-26 from Kimi Code CLI 2.11.0 on native Windows 11, signed in to region global.
+        `kimi provider list --json` lists seven managed kimi-code aliases: K3.2 Flash
+        (kimi-code/k3.2-flash, 1048576 context) is new and last. K3 and K3.1 Pro now report
+        maxContextSize 262144 (1048576 on 2.5.3), so their limits follow; K3.1 Pro Highspeed and K2.8
+        Preview stay at 1048576. K2.8 Preview's defaultEffort is now high (was max). Rows follow the
+        enumeration's order, which moved K3-256k and K3.1 Pro Highspeed ahead of K3; every other label,
+        capability and limit is unchanged. No effort control and no default row, as before. Evidence:
+        docs/research/fixtures/kimi-2.11.0/model-list.provider-list.redacted.json and
+        docs/research/fixtures/kimi-2.11.0/model-list-2026-12-26.probe.redacted.json. Research:
+        docs/research/2026-12-26-eight-cli-catalog-refresh.md."
     models:
       - id: kimi-code/kimi-for-coding
         label: K2.8 Preview
         limits:
           contextWindowTokens: 1048576
         notes:
-          - "Capabilities: thinking, always_thinking, image_in, video_in, tool_use, dynamically_loaded_tools. supportEfforts low, high, max; defaultEffort max."
+          - "Capabilities: thinking, always_thinking, image_in, video_in, tool_use, dynamically_loaded_tools. supportEfforts low, high, max; defaultEffort high."
         source_names:
           - kimi-code/kimi-for-coding
           - K2.8 Preview
@@ -13132,17 +14867,6 @@ catalogs:
           - K2.7 Code Highspeed
         execution:
           model: kimi-code/kimi-for-coding-highspeed
-      - id: kimi-code/k3
-        label: K3
-        limits:
-          contextWindowTokens: 1048576
-        notes:
-          - "Capabilities: thinking, always_thinking, image_in, video_in, tool_use, dynamically_loaded_tools. supportEfforts low, high, max; defaultEffort high."
-        source_names:
-          - kimi-code/k3
-          - K3
-        execution:
-          model: kimi-code/k3
       - id: kimi-code/k3-256k
         label: K3-256k
         limits:
@@ -13154,17 +14878,6 @@ catalogs:
           - K3-256k
         execution:
           model: kimi-code/k3-256k
-      - id: kimi-code/k3.1-pro
-        label: K3.1 Pro
-        limits:
-          contextWindowTokens: 1048576
-        notes:
-          - "Capabilities: thinking, always_thinking, image_in, video_in, tool_use, dynamically_loaded_tools. supportEfforts low, high, max; defaultEffort high."
-        source_names:
-          - kimi-code/k3.1-pro
-          - K3.1 Pro
-        execution:
-          model: kimi-code/k3.1-pro
       - id: kimi-code/k3.1-pro-highspeed
         label: K3.1 Pro Highspeed 2x Usage Cost
         limits:
@@ -13176,6 +14889,39 @@ catalogs:
           - K3.1 Pro Highspeed 2x Usage Cost
         execution:
           model: kimi-code/k3.1-pro-highspeed
+      - id: kimi-code/k3
+        label: K3
+        limits:
+          contextWindowTokens: 262144
+        notes:
+          - "Capabilities: thinking, always_thinking, image_in, video_in, tool_use, dynamically_loaded_tools. supportEfforts low, high, max; defaultEffort high."
+        source_names:
+          - kimi-code/k3
+          - K3
+        execution:
+          model: kimi-code/k3
+      - id: kimi-code/k3.1-pro
+        label: K3.1 Pro
+        limits:
+          contextWindowTokens: 262144
+        notes:
+          - "Capabilities: thinking, always_thinking, image_in, video_in, tool_use, dynamically_loaded_tools. supportEfforts low, high, max; defaultEffort high."
+        source_names:
+          - kimi-code/k3.1-pro
+          - K3.1 Pro
+        execution:
+          model: kimi-code/k3.1-pro
+      - id: kimi-code/k3.2-flash
+        label: K3.2 Flash
+        limits:
+          contextWindowTokens: 1048576
+        notes:
+          - "Capabilities: thinking, always_thinking, image_in, video_in, tool_use, dynamically_loaded_tools. supportEfforts low, high, max; defaultEffort high."
+        source_names:
+          - kimi-code/k3.2-flash
+          - K3.2 Flash
+        execution:
+          model: kimi-code/k3.2-flash
   - provider: auggie
     backend: cli
     selection_mode: full

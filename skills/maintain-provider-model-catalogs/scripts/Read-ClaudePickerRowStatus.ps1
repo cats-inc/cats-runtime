@@ -45,7 +45,8 @@ Assert-WindowsUiFocus $target
 # Claude Code renders the prompt/highlight glyph U+276F followed by a no-break space.
 $mark = [string][char]0x276F
 $emptyPrompt = '(?m)^' + $mark + '\s*$'
-$footer = 'Enter to set as default'
+# "Enter to set as default" through 2.1.325; "enter to save" after a navigation hint by 2.1.358.
+$footer = '(?i:\bEnter to (?:set as default|save)\b)'
 $statusModel = '(?m)^[ \t]*Model:[ \t]+(?<value>\S[^\r\n]*)'
 $results = @()
 
@@ -67,8 +68,8 @@ function Invoke-SlashCommand([string]$Command, [string]$Opened) {
 # (collapsed) or U+25BE (expanded). While it is highlighted its footer names Enter to expand or
 # collapse it; that Enter selects no model.
 $groupRow = '(?m)^[ \t]*' + $mark + '\s[\u25B8\u25BE]\s+\S'
-$groupFooter = '(?m)^[ \t]*Enter to (?<action>expand|collapse)\b[^\r\n]*Esc to cancel'
-$collapsedGroup = '(?ms)^[ \t]*' + $mark + '\s\u25B8\s+\S.*^[ \t]*Enter to expand\b'
+$groupFooter = '(?im)^[ \t]*(?:\u2191/\u2193 to navigate\b[^\r\n]*?)?Enter to (?<action>expand|collapse)\b[^\r\n]*Esc to cancel'
+$collapsedGroup = '(?ims)^[ \t]*' + $mark + '\s\u25B8\s+\S.*\bEnter to expand\b'
 
 function Get-PickerPosition([string]$Text) {
     $start = $Text.LastIndexOf('Select model')
@@ -79,7 +80,7 @@ function Get-PickerPosition([string]$Text) {
     if ($found.Count -eq 0 -and $group.Success -and [regex]::Matches($region, $groupRow).Count -eq 1) {
         return [pscustomobject]@{ Index = 0; Match = $null; Expanded = $group.Groups['action'].Value -eq 'collapse' }
     }
-    if ($region.IndexOf($footer) -lt 0) { throw 'Claude model picker is not fully visible.' }
+    if ($region -notmatch $footer) { throw 'Claude model picker is not fully visible.' }
     if ($found.Count -ne 1) { throw 'Picker highlight is ambiguous.' }
     return [pscustomobject]@{ Index = [int]$found[0].Groups['index'].Value; Match = $found[0]; Expanded = $false }
 }
@@ -96,7 +97,7 @@ try {
                 if (-not $position.Expanded) {
                     if ($key -ne 'Down') { throw 'A collapsed More models row was reached moving up.' }
                     Send-WindowsUiKey $target -Key Enter -ExpectedText $collapsedGroup
-                    $null = Wait-WindowsUiText $target -ExpectedText '(?m)^[ \t]*Enter to collapse\b'
+                    $null = Wait-WindowsUiText $target -ExpectedText '(?i)\bEnter to collapse\b'
                     continue
                 }
                 Send-WindowsUiKey $target -Key $key -ExpectedText $groupRow
